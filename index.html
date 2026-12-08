@@ -1807,15 +1807,13 @@ function bgPanel() {
     const sel = (box, attr, key) => sh.querySelector(box).onclick = e => { const b = e.target.closest(`[${attr}]`); if (!b) return; g[key] = b.getAttribute(attr); sh.querySelectorAll(`${box} [${attr}]`).forEach(x => x.classList.toggle('on', x === b)); renderBack(); changed = true; Snd.fx('paper'); };
     sel('#bpT', 'data-theme', 'theme'); sel('#bpS', 'data-shape', 'shape'); sel('#bpTi', 'data-k', 'time'); sel('#bpW', 'data-k', 'weather');
     sh.querySelector('#bpG').onchange = e => { Ed.grid = e.target.checked; };
-    sh.querySelector('#bpReset').onclick = async () => { closeSheet(); if (await confirmSheet('모든 장식을 처음 배치로 되돌릴까요?', '초기화')) { const p2 = snapState(); g.items = initialItems(g); renderItems(); pushHist(p2); } };
+    sh.querySelector('#bpReset').onclick = async () => { closeSheet(); if (await confirmSheet('장식을 모두 치우고 묘비만 남길까요?', '초기화')) { const p2 = snapState(); g.items = initialItems(g); renderItems(); pushHist(p2); } };
     sh.querySelector('#bpOk').onclick = () => { closeSheet(); if (changed) pushHist(prev); };
   });
 }
 function initialItems(g) {
-  const L2 = [mkItem('frame_gold', 285, 905), mkItem(g.tomb || 'px_tomb_flower', 500, 850, { text: g.epitaph || '' }), mkItem('px_flower_w', 385, 1010), mkItem('px_flower_p', 615, 1015), mkItem('px_candle', 660, 900), mkItem('px_flower_l', 505, 1070)];
-  if (g.goal && g.goalMemo !== false) L2.push(Object.assign(mkItem('memo', 735, 960, { text: g.goal }), { r: 6 }));
-  L2[0].r = -5; L2[4].s = 1;
-  return L2;
+  // 처음엔 고른 묘비만 놓고, 나머지 꾸미기는 사용자가 직접
+  return [mkItem(g.tomb || 'px_tomb_flower', 500, 850, { text: g.epitaph || '' })];
 }
 
 /* =================== 화면 흐름 =================== */
