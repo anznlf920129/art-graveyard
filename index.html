@@ -396,6 +396,10 @@ h1,h2,h3{letter-spacing:.02em}
 .pCard h3{font-size:20px;margin:2px 0 10px}
 .pcImg{display:block;max-width:100%;max-height:38vh;margin:0 auto 12px;border:3px solid var(--px)}
 .pcSec{margin:10px 0}.pcSec b{display:block;font-family:var(--fh);font-size:14px;color:var(--bur);margin-bottom:4px}.pcSec p{margin:0;white-space:pre-line}
+.bkNote{max-width:420px;margin:0 auto 14px;background:#fffaf0;border:3px solid #2a2350;box-shadow:inset 0 0 0 2px #e7dcff,0 4px 0 #2a2350;padding:12px 14px}
+.bkNote p{margin:0 0 10px;font-size:14px;line-height:1.55;color:#2a2350}
+.bkNote small{display:block;margin-top:4px;font-size:12px;color:#6b6290}
+.bkNote .acts{display:flex;gap:8px}.bkNote .acts .btn{flex:1}
 </style>
 <div class="sheetBg" id="sheetBg"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 <canvas id="fx"></canvas>
@@ -1160,7 +1164,7 @@ const DB = {
 async function safeSave(fn) { try { await fn(); return true; } catch (e) { console.error(e); toast(/quota/i.test(String(e && (e.name || e))) ? '저장 공간이 부족해요. 백업 후 오래된 묘지를 정리해 주세요.' : '저장하지 못했어요. 잠시 후 다시 시도해 주세요.', 4000); return false; } }
 
 const App = { graves: [], cur: null, draft: null, settings: { vol: .7, mute: false, music: true, calm: false }, favs: [], recent: [], owned: [], gift: null };
-async function loadAll() { App.graves = await DB.all(); App.settings = { ...App.settings, ...(await DB.get('settings', {})) }; App.favs = await DB.get('favs', []); App.recent = await DB.get('recent', []); App.owned = await DB.get('owned', []); App.gift = await DB.get('gift', null); }
+async function loadAll() { App.graves = await DB.all(); App.settings = { ...App.settings, ...(await DB.get('settings', {})) }; App.favs = await DB.get('favs', []); App.recent = await DB.get('recent', []); App.owned = await DB.get('owned', []); App.gift = await DB.get('gift', null); App.bk = await DB.get('bk', { n: 0, at: '' }); }
 const saveMeta = k => safeSave(() => DB.set(k, App[k]));
 
 /* ---------- 소리 (WebAudio로 만든 오르골 · 효과음) ---------- */
@@ -1344,8 +1348,8 @@ const canvasBlob = c => new Promise(r => c.toBlob(r, 'image/png'));
 let DL = null; try { if (window.claude && typeof window.claude.use === 'function') window.claude.use('downloads').then(d => { DL = d; }).catch(() => { }); } catch (e) { }
 async function saveFile(blob, name) {
   if (DL) { try { await DL.save({ filename: name, data: blob }); toast('저장했어요.'); return; } catch (e) { if (e && e.code === 'declined') { toast('저장을 취소했어요.'); return; } } }
-  try { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 6000); toast('저장했어요. 안 되면 이미지를 길게 눌러 저장하세요.', 3200); }
-  catch (e) { toast('이미지를 길게 눌러 저장하세요.'); }
+  try { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 6000); toast(/^image/.test(blob.type) ? '저장했어요. 안 되면 이미지를 길게 눌러 저장하세요.' : '백업 파일을 저장했어요. 다운로드 폴더(파일 앱)에서 찾을 수 있어요.', 3400); }
+  catch (e) { toast(/^image/.test(blob.type) ? '이미지를 길게 눌러 저장하세요.' : '파일을 저장하지 못했어요. 다른 브라우저에서 다시 시도해 주세요.', 3400); }
 }
 const safeName = s => String(s || '그림').replace(/[^\p{L}\p{N} _-]/gu, '').trim().slice(0, 24) || '그림';
 
@@ -1907,11 +1911,17 @@ function openGraves() {
   const W = Math.min(m.clientWidth || innerWidth, 560), s = Math.max(2, Math.floor(W / PK.W)), d = parkDraw(l);
   const talk = l.length ? `이 공원에는 그림 ${l.length}점이 쉬고 있어요. 묘비를 누르면 기록장을 볼 수 있어요.` : '아직 쉬고 있는 그림이 없어요. 길 끝의 빈자리에서 기다릴게요.';
   m.innerHTML = `<div class="parkTalk"><img src="${(DEF.px_cat || {}).img || ''}" alt=""><div class="bubble">${talk}</div></div>
+    ${bkDue() ? `<div class="bkNote"><p>그림이 ${l.length}점 모였어요. 혹시 모르니 백업 파일을 한 번 받아 둘까요?<small>휴대폰을 바꾸거나 브라우저 기록을 지워도 이 파일로 공원을 되살릴 수 있어요.</small></p><div class="acts"><button class="btn" data-bk="later">다음에</button><button class="btn pri" data-bk="go">백업하기</button></div></div>` : ''}
     <div class="park" style="width:${PK.W * s}px;height:${d.H * s}px"><div class="parkCv"></div>
     ${l.map((g, i) => { const [tx, ty] = d.pos[i]; return `<button class="pkTomb" data-g="${g.id}" style="left:${(tx - 11) * s}px;top:${(ty - 14) * s}px;width:${22 * s}px;height:${27 * s}px" aria-label="${esc(g.name || '이름 없는 그림')} 기록 보기"></button><span class="pkName" style="left:${tx * s}px;top:${(ty + 12) * s}px">${esc(g.name || '이름 없는 그림')}</span>`; }).join('')}
     <button class="pkNext" data-act="new" style="left:${d.next[0] * s}px;top:${(d.next[1] + 12) * s}px">다음 그림은 여기에</button></div>`;
   d.cv.style.width = PK.W * s + 'px'; d.cv.style.height = d.H * s + 'px'; m.querySelector('.parkCv').appendChild(d.cv);
 }
+function bkDue() { const n = App.graves.length, b = App.bk || { n: 0 }; return n >= (b.n ? b.n + 5 : 3); }
+function bkMark() { App.bk = { n: App.graves.length, at: App.bk && App.bk.at || '' }; saveMeta('bk'); }
+$('#graveMap').addEventListener('click', async e => { const k = e.target.closest('[data-bk]'); if (!k) return; const box = k.closest('.bkNote');
+  if (k.dataset.bk === 'go') { await exportBackup(); } else { bkMark(); toast('그림이 더 모이면 다시 알려 드릴게요.'); }
+  if (box) box.remove(); });
 $('#graveMap').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b) return; parkCard(App.graves.find(g => g.id === b.dataset.g)); });
 function parkCard(g) {
   if (!g) return; Snd.fx('paper');
@@ -2034,7 +2044,7 @@ function settingsSheet() {
   <label class="f" for="stV">음량</label><input id="stV" type="range" min="0" max="1" step=".05" value="${s.vol}" style="width:100%">
   <label style="display:flex;gap:10px;align-items:center;margin:12px 0"><input type="checkbox" id="stMu" ${s.music ? 'checked' : ''} style="width:22px;height:22px"> 배경음악 (오르골)</label>
   <label style="display:flex;gap:10px;align-items:center;margin:8px 0"><input type="checkbox" id="stC" ${s.calm ? 'checked' : ''} style="width:22px;height:22px"> 애니메이션 줄이기</label>
-  <h3 style="margin-top:20px">데이터</h3><p class="hint">묘지와 기록은 이 기기의 브라우저에만 저장돼요. 브라우저 데이터를 지우면 사라질 수 있으니 가끔 백업 파일로 내보내 두세요.</p>
+  <h3 style="margin-top:20px">데이터</h3><p class="hint">묘지와 기록은 이 기기의 브라우저에만 저장돼요. 브라우저 데이터를 지우면 사라질 수 있으니 가끔 백업 파일로 내보내 두세요.${App.bk && App.bk.at ? `<br>마지막 백업: ${App.bk.at}` : '<br>아직 백업한 적이 없어요.'}</p>
   <div class="acts"><button class="btn" id="stE">백업 내보내기</button><button class="btn" id="stI">백업 불러오기</button></div><div class="acts"><button class="btn" id="stD" style="color:#7a2740">모든 데이터 삭제</button><button class="btn pri" onclick="closeSheet()">닫기</button></div>`, sh => {
     const sv = () => { saveMeta('settings'); Snd.apply(); document.body.classList.toggle('calm', s.calm); };
     sh.querySelector('#stM').onchange = e => { s.mute = e.target.checked; Snd.init(); sv(); };
@@ -2042,12 +2052,13 @@ function settingsSheet() {
     sh.querySelector('#stMu').onchange = e => { s.music = e.target.checked; Snd.init(); sv(); };
     sh.querySelector('#stC').onchange = e => { s.calm = e.target.checked; sv(); };
     sh.querySelector('#stE').onclick = exportBackup; sh.querySelector('#stI').onclick = () => { const f = $('#fileAny'); f.accept = '.json,application/json'; f.value = ''; f.onchange = () => importBackup(f.files[0]); f.click(); };
-    sh.querySelector('#stD').onclick = async () => { closeSheet(); if (await confirmSheet('모든 묘지와 기록, 선물함을 지울까요? 되돌릴 수 없어요.', '모두 지우기', true)) { for (const g of App.graves) await DB.del(g.id); App.graves = []; App.favs = []; App.recent = []; App.owned = []; App.gift = null; ['favs', 'recent', 'owned', 'gift'].forEach(saveMeta); toast('모두 지웠어요.'); goTitle(); } };
+    sh.querySelector('#stD').onclick = async () => { closeSheet(); if (await confirmSheet('모든 묘지와 기록, 선물함을 지울까요? 되돌릴 수 없어요.', '모두 지우기', true)) { for (const g of App.graves) await DB.del(g.id); App.graves = []; App.favs = []; App.recent = []; App.owned = []; App.gift = null; App.bk = { n: 0, at: '' }; ['favs', 'recent', 'owned', 'gift', 'bk'].forEach(saveMeta); toast('모두 지웠어요.'); goTitle(); } };
   });
 }
 async function exportBackup() {
   const data = { app: 'art-graveyard', v: 1, exportedAt: new Date().toISOString(), graves: App.graves, meta: { favs: App.favs, recent: App.recent, owned: App.owned, gift: App.gift, settings: App.settings } };
   await saveFile(new Blob([JSON.stringify(data)], { type: 'application/json' }), `그림묘지_백업_${kstDate().replace(/-/g, '')}.json`);
+  App.bk = { n: App.graves.length, at: kstDate() }; saveMeta('bk');
 }
 async function importBackup(f) {
   if (!f) return; try {
