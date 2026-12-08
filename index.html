@@ -403,15 +403,21 @@ h1,h2,h3{letter-spacing:.02em}
 .bkNote small{display:block;margin-top:4px;font-size:12px;color:#6b6290}
 .bkNote .acts{display:flex;gap:8px}.bkNote .acts .btn{flex:1}
 
-.emArrow{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));margin-left:-10px;animation:emBob 1s steps(2) infinite;pointer-events:none}
-#emBody{padding-bottom:40px}
-@keyframes emBob{0%{transform:translateY(0)}100%{transform:translateY(6px)}}
 #scr-title .menu{gap:10px}
 #scr-title .menu .btn{border:3px solid #15122a;color:#1b1736;font-weight:800;font-size:15px;box-shadow:0 0 0 2px #efe9ff,inset 0 -4px 0 rgba(30,20,60,.2),inset 0 3px 0 rgba(255,255,255,.7),0 6px 0 #15122a}
 #scr-title .menu .btn.pri{background:#5a45b0;color:#fff;text-shadow:0 2px 0 #2a1f60;font-size:17px}
 #scr-title .menu .btn:active{transform:translateY(3px);box-shadow:0 0 0 2px #efe9ff,inset 0 -2px 0 rgba(30,20,60,.2),0 3px 0 #15122a}
 .credit{position:absolute;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));display:inline-flex;align-items:center;gap:6px;pointer-events:auto;color:#cdb8ff;text-decoration:none;font-family:var(--fb);font-size:13px;letter-spacing:.02em;text-shadow:0 1px 0 #2a2350;white-space:nowrap}
 .credit svg{color:#b48cff;filter:drop-shadow(0 1px 0 #2a2350)}
+.emPaper{position:relative;width:min(340px,86vw);min-height:300px;box-sizing:border-box;padding:46px 26px 76px;background:#fffaf0 repeating-linear-gradient(transparent 0 31px,#e7dcf6 31px 32px);background-position:0 14px;color:#2a2350;border:3px solid #2a2350;box-shadow:inset 0 0 0 3px #e7dcff,0 6px 0 #15122a;text-align:center;display:flex;flex-direction:column;justify-content:center;animation:pop .3s steps(4)}
+.emPaper::before{content:'';position:absolute;left:22px;top:0;bottom:0;width:2px;background:#f2c4d2}
+.emPaper .emNo{position:absolute;top:14px;right:18px;margin:0;font-family:var(--fb);font-size:12px;color:#8a7fb0;animation:none}
+.emPaper #emBody p{margin:0;color:#2a2350;font-size:clamp(16px,4.4vw,18px);line-height:2;text-shadow:none;white-space:pre-line;animation:fadeup .5s both}
+.emNext{position:absolute;right:16px;bottom:16px;width:48px;height:48px;display:grid;place-items:center;background:#5a45b0;color:#fff;border:3px solid #15122a;box-shadow:inset 0 3px 0 rgba(255,255,255,.35),0 4px 0 #15122a;cursor:pointer;animation:emNudge 1.2s steps(2) infinite}
+.emNext:active{transform:translateY(3px);box-shadow:0 1px 0 #15122a}
+@keyframes emNudge{0%{translate:0 0}100%{translate:3px 0}}
+.drip{animation:drip .45s steps(3) both}
+@keyframes drip{0%{opacity:0;transform:translateY(-12px)}30%{opacity:1}100%{opacity:0;transform:translateY(24px)}}
 </style>
 <div class="sheetBg" id="sheetBg"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 <canvas id="fx"></canvas>
@@ -734,7 +740,15 @@ function picFit(max = 70) { let w = max, h = max * CURA; if (h > max * 1.15) { h
 const picUse = (x, y, w, h, clip = '') => `<use href="#pic" x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" ${clip ? `clip-path="url(#${clip})"` : ''} stroke="none"/>`;
 const frameItem = (id, name, draw, o = {}) => I(id, 'record', name, p => { const [w, h] = picFit(); return draw(w, h, p); }, { ds: 1.6, frame: true, ...o });
 frameItem('frame_goth', '검은 고딕 액자', (w, h) => P(`M${-w / 2 - 14} ${h / 2 + 14}V${-h / 2 - 6}Q${-w / 2 - 14} ${-h / 2 - 24} 0 ${-h / 2 - 32}Q${w / 2 + 14} ${-h / 2 - 24} ${w / 2 + 14} ${-h / 2 - 6}V${h / 2 + 14}Z`, '#2f2737') + picUse(-w / 2, -h / 2, w, h) + R(-w / 2, -h / 2, w, h, 0, 'none', 'stroke-width="2"') + C(0, -h / 2 - 20, 4, '#c9ccd6'));
-frameItem('frame_gold', '앤티크 골드 액자', (w, h) => R(-w / 2 - 13, -h / 2 - 13, w + 26, h + 26, 3, '#e2c27a') + R(-w / 2 - 6, -h / 2 - 6, w + 12, h + 12, 1, 'none', 'stroke="#b18c43" stroke-width="2"') + picUse(-w / 2, -h / 2, w, h) + [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => C(a * (w / 2 + 13), b * (h / 2 + 13), 6, '#f2d98f')).join(''));
+frameItem('frame_gold', '앤티크 골드 액자', (w, h) => {
+  const N = 'stroke="none"', u = 4, b = 14, X = -w / 2 - b, Y = -h / 2 - b, W2 = w + b * 2, H2 = h + b * 2;
+  const k = (x, y, ww, hh, c) => R(x, y, ww, hh, 0, c, N);
+  return k(X - u, Y - u, W2 + u * 2, H2 + u * 2, '#3b2a1e') + k(X, Y, W2, H2, '#e2b24f')
+    + k(X, Y, W2, u, '#ffe08a') + k(X, Y, u, H2, '#ffe08a') + k(X, Y + H2 - u, W2, u, '#a86f26') + k(X + W2 - u, Y, u, H2, '#a86f26')
+    + k(-w / 2 - u, -h / 2 - u, w + u * 2, h + u * 2, '#7a4f22') + k(-w / 2 - u, -h / 2 - u, w + u * 2, u / 2, '#5c3a18')
+    + picUse(-w / 2, -h / 2, w, h)
+    + [[X, Y], [X + W2 - 12, Y], [X, Y + H2 - 12], [X + W2 - 12, Y + H2 - 12]].map(([a, c]) => k(a - 2, c - 2, 16, 16, '#3b2a1e') + k(a, c, 12, 12, '#fff0b0') + k(a + 4, c + 4, 4, 4, '#c98a2a')).join('');
+});
 frameItem('frame_pink', '분홍색 리본 액자', (w, h) => R(-w / 2 - 11, -h / 2 - 11, w + 22, h + 22, 6, '#f6cfd8') + picUse(-w / 2, -h / 2, w, h) + bow(0, -h / 2 - 12, .75, '#e7aebb', '#d58fa2'));
 frameItem('frame_heart', '하트 액자', (w, h) => { const s = Math.max(w, h) * .62; return P(heartD(0, 0, s + 10), '#f0b6c4') + picUse(-s, -s, s * 2, s * 2, 'cpHeart') + P(heartD(0, 0, s + 1), 'none', 'stroke-width="2"'); });
 frameItem('frame_pearl', '진주 액자', (w, h) => R(-w / 2 - 12, -h / 2 - 12, w + 24, h + 24, 4, '#e7dcf6') + picUse(-w / 2, -h / 2, w, h) + pearls([...Array(6)].flatMap((_, i) => [[-w / 2 - 6 + i * (w + 12) / 5, -h / 2 - 6], [-w / 2 - 6 + i * (w + 12) / 5, h / 2 + 6]])));
@@ -744,7 +758,10 @@ frameItem('frame_lace', '레이스 액자', (w, h) => { const n = Math.round((w 
 frameItem('frame_star', '별 모양 액자', (w, h) => R(-w / 2 - 11, -h / 2 - 11, w + 22, h + 22, 4, '#c9b7e6') + picUse(-w / 2, -h / 2, w, h) + [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => P(starD(a * (w / 2 + 11), b * (h / 2 + 11), 11), '#f2d98f', 'stroke-width="2"')).join(''));
 frameItem('frame_pencil', '연필 장식 액자', (w, h) => G(`translate(0 ${-h / 2 - 8})`, pencilH(w + 30, '#f4d06f')) + G(`translate(0 ${h / 2 + 8}) rotate(180)`, pencilH(w + 30, '#e7aebb')) + G(`translate(${-w / 2 - 8} 0) rotate(90)`, pencilH(h + 14, '#9dbb8f')) + G(`translate(${w / 2 + 8} 0) rotate(-90)`, pencilH(h + 14, '#b9a7d6')) + picUse(-w / 2, -h / 2, w, h));
 const rc = (id, name, svg, o = {}) => I(id, 'record', name, svg, { ds: 1.5, editable: true, font: 'Nanum Pen Script', fs: 13, ...o });
-rc('memo', '작은 메모지', p => P('M-36 -36H36V28L24 40H-36Z', p.fill || '#fbeec1') + P('M24 40V28H36Z', '#e8d79f') + R(-10, -44, 20, 12, 1, '#c9b7e6', 'fill-opacity=".85"'), { tb: [-30, -30, 60, 60], src: 'goal', tint: true });
+rc('memo', '작은 메모지', p => { const N = 'stroke="none"', k = (x, y, w, h, c) => R(x, y, w, h, 0, c, N), f = p.fill || '#fbeec1';
+  return k(-40, -40, 80, 84, '#3b2f4a') + k(-36, -36, 72, 76, f) + k(-36, -36, 72, 4, '#fffaf0') + k(-36, -36, 4, 76, '#fffaf0') + k(32, -36, 4, 64, '#e2cf96')
+    + k(20, 28, 20, 16, '#3b2f4a') + k(24, 28, 12, 12, '#e8d79f') + k(24, 28, 8, 8, '#d9c483') + k(20, 40, 4, 4, '#3b2f4a')
+    + k(-12, -46, 24, 14, '#5c4f96') + k(-10, -44, 20, 10, '#c9b7e6') + k(-10, -44, 20, 3, '#e7dcff'); }, { tb: [-30, -30, 60, 60], src: 'goal', tint: true });
 rc('letter', '리본 편지', p => R(-40, -26, 80, 52, 3, p.fill || '#fffaf2') + L('M-40 -26L0 4L40 -26', 2) + L('M-16 -26V26', 5, '#8a2a45') + bow(-16, 0, .55, '#8a2a45', '#6a1e35'), { editable: false, tint: true });
 rc('misscard', '오답 체크 카드', p => R(-44, -52, 88, 104, 4, '#fffaf2') + R(-44, -52, 88, 18, 4, '#e7aebb') + TX(0, -39, '오답 체크', 9, '#fffaf2', 'font-weight="700"'), { tb: [-38, -30, 76, 78], src: 'misses', fs: 10, font: 'Gowun Dodum' });
 rc('todaynote', '오늘의 기록 노트', p => R(-40, -48, 80, 96, 3, '#fffaf2') + R(-40, -48, 80, 15, 3, '#b9a7d6') + TX(0, -37, '오늘의 기록', 8, '#fffaf2', 'font-weight="700"') + L('M-32 -16h64M-32 0h64M-32 16h64M-32 32h64', 1, '#dbe3ee'), { tb: [-34, -28, 68, 70], src: 'today' });
@@ -777,7 +794,7 @@ fr('hamster', '꽃을 들고 있는 햄스터', p => P(fluffy(0, 6, 26, 12, 2), 
 /* 그림의 유령 · 피어난 꽃 (묘지마다 하나, 목록에는 숨김) */
 const GT = ['이제 수정 안 해도 된다!', '꽃은 분홍색으로 부탁해.', '나 여기 마음에 들어.', '나한테는 밀도 안 올려도 돼.', '여기 공간감이 좋네.', '리본 하나만 더 달아줘.', '이번 그림에서 배운 것은 기억해 줘.', '나를 그리느라 고생했어.', '다음 그림도 응원할게.', '가끔 다시 보러 와.'];
 I('pghost', 'record', '그림의 유령', p => ghost(p.color || '#c9b7e6', EX(p)) + G('translate(22 -30) rotate(40) scale(.55)', pencilH(56, '#f4d06f')), { hidden: true, anim: 'float', talk: GT, ds: 1.5 });
-I('bloom', 'flower', '피어난 꽃', p => stem('M0 52C-4 30 4 10 0 -10') + leaf(0, 30, -150, 24) + leaf(0, 18, -30, 22) + blossom(0, -26, 26, p.color || '#f7c6d3', '#fff6d8'), { hidden: true, tint: true, ds: 1.4 });
+I('bloom', 'flower', '피어난 꽃', p => pxFlowerImg(p.color || '#f7c6d3', 4, -80), { hidden: true, tint: true, ds: 1.4 });
 
 /* ---------- 오늘의 작은 선물 (선물로만 받는 한정 아이템) ---------- */
 const gf = (id, name, cat, svg, o = {}) => I(id, cat, name, svg, { gift: true, ...o });
@@ -1126,6 +1143,158 @@ const FORTUNES = ['오늘 그은 선 하나가 내일의 손을 기억해요.', 
   '그린 시간만큼 눈이 좋아지고 있어요.', '배경은 조금 흐리게, 주인공은 또렷하게.', '다음 그림은 오늘보다 딱 한 가지만 다르게.', '고양이가 종이를 지켜 주고 있어요. 천천히 해도 돼요.', '오늘 아쉬운 그림이 내일의 참고서가 돼요.',
   '손이 떨리면 선을 조금 빠르게 그어 봐요.', '물감을 섞기 전에 팔레트를 한 번 닦아 줘요.', '좋아하는 그림 하나를 오래 바라보는 날.', '오늘은 푹 자는 것이 최고의 연습이에요.', '작은 성공을 기록장에 한 줄 적어 두세요.'];
 
+/* ---------- 픽셀 배경 (나만의 공원과 같은 도트 그림체) ----------
+   무대 좌표 x -300..1300, y -600..1302 을 한 칸 6단위의 도트 캔버스로 그린다. */
+const PXB = { S: 6, X0: -300, Y0: -600, W: 267, H: 317, cache: {} };
+const PXT = {
+  moon:   { sky: ['#141133', '#1c1847', '#26205a', '#30286c'], far: ['#1f2f52', '#2a3f66'], gr: ['#22423f', '#2f5a4b', '#3f7556', '#5a9263', '#86bb72'], tree: 'round', tc: ['#16302f', '#21463f', '#2f6050', '#4f8a5e'], moon: [96, 138], stars: 1, fl: ['#fff7e9', '#ffc4d6', '#c7b3ff'] },
+  sakura: { sky: ['#f6b9cf', '#fac8d8', '#fdd8e2', '#ffe7ea'], far: ['#e9a9c0', '#f2bccd'], gr: ['#6f9e62', '#85b46f', '#9fca83', '#bcdf9c', '#dcefbd'], tree: 'blossom', tc: ['#b5607e', '#de8aa6', '#f6b4c8', '#ffd9e4'], fl: ['#ffffff', '#ffc4d6', '#f49ab7'], petals: 1 },
+  cloud:  { sky: ['#8fbff5', '#a9cdf8', '#c3dbfb', '#dcd2fb'], far: ['#b8c9ef', '#cfd9f5'], gr: ['#6fa46a', '#86b97a', '#a2cf8c', '#c0e2a6', '#e0f2c8'], tree: 'round', tc: ['#4f8a5e', '#6fa46a', '#8fc07f', '#b4dc9a'], clouds: 1, rainbow: 1, fl: ['#ffffff', '#ffc4d6', '#ffe3a9'] },
+  winter: { sky: ['#a9c8ee', '#bcd5f2', '#d0e2f6', '#e4eefa'], far: ['#c4d6ee', '#d8e6f6'], gr: ['#9fb5d6', '#c2d2ea', '#dfe8f6', '#f4f8fd', '#ffffff'], tree: 'pine', tc: ['#2b4f56', '#3d6a68', '#55867a', '#ffffff'], snow: 1, fl: ['#ffffff', '#cfe0f6', '#ffffff'] },
+  angel:  { sky: ['#fbe2ec', '#fdeaf0', '#fff1f2', '#fff8f2'], far: ['#f3dbe8', '#fae8ef'], gr: ['#8fc082', '#a8d394', '#c2e3aa', '#dcf0c4', '#f2fae4'], tree: 'cloudtree', tc: ['#d9c4dc', '#efe2f0', '#fff6fb', '#ffffff'], clouds: 1, sun: 1, fl: ['#ffffff', '#ffd6e4', '#fff0b8'], sparkle: 1 },
+  witch:  { sky: ['#21143f', '#2e1c55', '#3f276e', '#523388'], far: ['#2a1d4d', '#3a2a64'], gr: ['#2c2f48', '#3b4161', '#4d5678', '#66708f', '#8a94b0'], tree: 'dead', tc: ['#1a1030', '#2b1c4a', '#3e2a64', '#56408a'], moon: [186, 132], stars: 1, pumpkin: 1, fl: ['#c7b3ff', '#9e7be0', '#f1c25a'] },
+  gothic: { sky: ['#1b1638', '#251e4c', '#312862', '#3e3378'], far: ['#28224c', '#342c62'], gr: ['#203a37', '#2b4d45', '#3a6352', '#517c62', '#76a079'], tree: 'round', tc: ['#141a30', '#1f2a46', '#2d3d5e', '#43577c'], moon: [184, 140], stars: 1, fence: 1, fl: ['#c7b3ff', '#fff7e9', '#e892ad'] },
+  sky:    { sky: ['#5f93ea', '#7eaaf0', '#a3c2f6', '#f6d6ea'], far: ['#d8d4f6', '#eee8fb'], gr: ['#c9c0ea', '#dcd6f4', '#eeeafb', '#faf8ff', '#ffffff'], tree: 'none', clouds: 2, cloudFloor: 1, sparkle: 1, fl: ['#ffffff', '#ffd6e4', '#fff0b8'] },
+  sea:    { sky: ['#0c1f4a', '#123364', '#1a4e8e', '#2a6fb0'], far: ['#173f72', '#1d4f86'], gr: ['#a88f5e', '#c4a874', '#dcc28e', '#ecd8a8', '#f7ebc8'], tree: 'weed', tc: ['#16463c', '#21664f', '#2f8a62', '#4fae78'], rays: 1, bubbles: 1, fl: ['#ff9fb2', '#ffd27a', '#ffffff'] },
+  studio: { sky: ['#e3cfae', '#ebd8b8', '#f1e1c4', '#f6e9d0'], far: ['#c9ae86', '#d8bf98'], gr: ['#7a5236', '#966644', '#ad7a52', '#c49064', '#d9a87a'], tree: 'none', studio: 1, fl: ['#f2b6c5', '#a9c4f0', '#ffe3a9'] }
+};
+PXT.pastel = PXT.sakura; PXT.art = PXT.studio; PXT.vintage = PXT.studio; PXT.dream = PXT.cloud;
+function pxBack(g) {
+  const tid = PXT[g.theme] ? g.theme : 'moon', key = [tid, g.shape || 'circle', g.time || 'base'].join('|');
+  if (PXB.cache[key]) return PXB.cache[key];
+  const T = PXT[tid], W = PXB.W, H = PXB.H, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const x = cv.getContext('2d'), O = '#1c1636';
+  const p = (a, b, c) => { x.fillStyle = c; x.fillRect(Math.round(a), Math.round(b), 1, 1); };
+  const r = (a, b, w, h, c) => { x.fillStyle = c; x.fillRect(Math.round(a), Math.round(b), Math.round(w), Math.round(h)); };
+  const el = (cx, cy, rx, ry, c) => { x.fillStyle = c; for (let yy = Math.floor(cy - ry - 1); yy <= cy + ry + 1; yy++) for (let xx = Math.floor(cx - rx - 1); xx <= cx + rx + 1; xx++) { const dx = (xx + .5 - cx) / rx, dy = (yy + .5 - cy) / ry; if (dx * dx + dy * dy <= 1) x.fillRect(xx, yy, 1, 1); } };
+  const ol = (f, c, oc = O) => { [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(([a, b]) => { x.save(); x.translate(a, b); f(oc); x.restore(); }); f(c); };
+  const BY = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]], dith = (xx, yy, t) => t * 16 > BY[((yy % 4) + 4) % 4][((xx % 4) + 4) % 4];
+  let seed = 7 + tid.length * 13; const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const HY = 237, PCX = 133, PCY = 260;
+  const night = g.time === 'night' || g.time === 'starry';
+  // 1) 하늘: 4단 색띠 + 경계 디더
+  const sk = T.sky, bands = [0, 70, 150, 205, HY];
+  for (let y = 0; y < HY + 2; y++) {
+    let i = 0; while (i < 3 && y >= bands[i + 1]) i++;
+    const t = i < 3 ? Math.max(0, (y - (bands[i + 1] - 6)) / 6) : 0;
+    for (let xx = 0; xx < W; xx++) p(xx, y, i < 3 && t > 0 && dith(xx, y, t) ? sk[i + 1] : sk[i]);
+  }
+  if (T.rays) for (let k = 0; k < 5; k++) { const x0 = 50 + k * 34; for (let y = 60; y < HY; y++) for (let w = 0; w < 8; w++) { const xx = x0 + w + (y - 60) * .35; if (dith(Math.round(xx), y, .22)) p(xx, y, '#4f8fc8'); } }
+  if (T.sun) { el(182, 140, 20, 20, '#fff6e2'); el(182, 140, 15, 15, '#fffbef'); }
+  if (T.moon) { const [mx, my] = T.moon; ol(c => el(mx, my, 10, 10, c), '#fff1c4', '#3b3270'); el(mx + 2, my + 2, 8.5, 8.5, '#ffe3a0'); el(mx - 3, my - 2, 2, 2, '#f1d58a'); el(mx + 4, my + 4, 1.6, 1.6, '#f1d58a'); p(mx - 5, my - 6, '#ffffff'); p(mx - 6, my - 5, '#ffffff'); }
+  if (T.stars || night) for (let k = 0; k < (night ? 70 : 40); k++) { const a = 40 + R() * (W - 80), b = 100 + R() * (HY - 140); p(a, b, k % 5 ? '#e6e0ff' : '#ffe3a9'); if (k % 9 === 0) { p(a - 1, b, '#8f86c9'); p(a + 1, b, '#8f86c9'); p(a, b - 1, '#8f86c9'); p(a, b + 1, '#8f86c9'); } }
+  const cloudP = (cx, cy, s, c1 = '#ffffff', c2 = '#e6e2f6') => { ol(c => { el(cx, cy, s * 1.6, s * .7, c); el(cx - s * .7, cy - s * .3, s * .7, s * .6, c); el(cx + s * .4, cy - s * .55, s * .8, s * .7, c); }, c1, '#b9b2dc'); el(cx + s * .2, cy + s * .3, s * 1.3, s * .3, c2); };
+  if (T.clouds) { cloudP(78, 150, 8); cloudP(196, 176, 7); cloudP(140, 122, 6); if (T.clouds > 1) { cloudP(66, 196, 6); cloudP(208, 120, 7); } }
+  if (T.rainbow) [['#f6b8c4', 0], ['#f6dd8c', 2], ['#b9dcb0', 4], ['#b9cdf0', 6]].forEach(([c, o]) => { for (let a = Math.PI; a <= 2 * Math.PI; a += .004) { const xx = PCX + Math.cos(a) * (62 - o), yy = HY + 4 + Math.sin(a) * (54 - o); for (let t = 0; t < 2; t++) p(xx, yy + t, c); } });
+  // 2) 먼 산 / 숲 실루엣
+  const [F1, F2] = T.far;
+  for (let xx = 0; xx < W; xx++) { const h1 = HY - 22 - Math.round(8 * Math.sin(xx * .035 + 1) + 4 * Math.sin(xx * .09)); for (let y = h1; y < HY; y++) p(xx, y, F1); p(xx, h1, F2); }
+  if (tid === 'moon' || tid === 'gothic' || tid === 'witch' || tid === 'winter' || tid === 'sakura') { for (let xx = -4; xx < W + 6; xx += 7) { const hh = 6 + ((xx * 13) % 5), ty = HY - 6 - hh * .4; el(xx, ty, 4.5, hh * .55 + 2, F2); el(xx - 1.4, ty - hh * .25, 2, 1.6, F1); } }
+  // 3) 땅
+  const G = T.gr;
+  if (T.studio) {
+    // 미술실: 벽 판넬, 창문, 캔버스, 나무 바닥
+    r(0, HY - 34, W, 34, '#d8c09a'); r(0, HY - 34, W, 2, '#f6e9d0'); r(0, HY - 3, W, 3, '#a88660');
+    for (let xx = 4; xx < W; xx += 22) { r(xx, HY - 30, 18, 24, '#ccb18a'); r(xx, HY - 30, 18, 1, '#e8d6b4'); r(xx + 17, HY - 30, 1, 24, '#b39670'); }
+    ol(c => r(66, 140, 44, 50, c), '#9ec7ea'); r(66, 140, 44, 50, '#bfe0f6'); r(87, 140, 2, 50, '#7a5a40'); r(66, 164, 44, 2, '#7a5a40'); r(70, 144, 9, 4, '#ffffff');
+    ol(c => r(160, 150, 40, 30, c), '#fffaf0'); r(163, 153, 34, 24, '#f2b6c5'); el(174, 162, 5, 4, '#ffe3a9'); r(163, 170, 34, 7, '#9fc490');
+    ol(c => r(122, 136, 22, 28, c), '#fffaf0'); r(125, 139, 16, 22, '#a9c4f0'); el(133, 150, 4, 4, '#ffffff');
+  }
+  for (let y = HY; y < H; y++) for (let xx = 0; xx < W; xx++) { const n = Math.sin(xx * .07 + Math.sin(y * .09) * 2) + Math.sin(y * .11 + xx * .03) * .8; p(xx, y, n > .9 ? G[2] : n < -1.1 ? G[0] : G[1]); }
+  for (let xx = 0; xx < W; xx++) { p(xx, HY, G[3]); p(xx, HY + 1, G[2]); }
+  if (T.cloudFloor) for (let xx = -6; xx < W + 8; xx += 11) { ol(c => el(xx, HY + 2, 8, 5, c), G[3], '#c9c0ea'); el(xx - 2, HY, 4, 2, '#ffffff'); }
+  if (T.studio) for (let y = HY + 2; y < H; y += 7) { r(0, y, W, 1, G[0]); for (let xx = (y * 7) % 40; xx < W; xx += 40) r(xx, y, 1, 7, G[0]); }
+  // 풀포기 · 눈 · 모래 무늬
+  const tuft = (a, b) => { const l = G[4], d = G[0]; p(a, b, d); p(a - 1, b - 1, l); p(a + 1, b - 1, l); p(a, b - 2, l); p(a - 2, b - 2, d); p(a + 2, b - 2, d); };
+  if (!T.studio && !T.cloudFloor) for (let k = 0; k < 120; k++) { const a = R() * W, b = HY + 4 + R() * (H - HY - 6); if (((a - PCX) / 54) ** 2 + ((b - PCY) / 26) ** 2 < 1) continue; if (T.snow || tid === 'sea') { p(a, b, G[3]); p(a + 1, b, G[0]); } else tuft(a, b); }
+  // 4) 정원 터 (모양별)
+  const STN = ['#3b2f66', '#6b6290', '#a097bd', '#d6d0e6'];
+  const stone = (a, b) => { ol(c => el(a, b, 2.6, 1.6, c), STN[2], STN[0]); p(a - 1, b - 1, STN[3]); p(a + 1, b + 1, STN[1]); };
+  const sh = g.shape || 'circle', plot = G[2];
+  const mound = (rx, ry) => { el(PCX + 1, PCY + 2, rx, ry, G[0]); el(PCX, PCY, rx, ry, plot); el(PCX - rx * .2, PCY - ry * .25, rx * .7, ry * .55, G[3]); };
+  const ring = (rx, ry, n) => { for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; stone(PCX + Math.cos(a) * rx, PCY + Math.sin(a) * ry); } };
+  if (sh === 'rect') { ol(c => r(PCX - 50, PCY - 20, 100, 40, c), '#8a5a3c'); r(PCX - 47, PCY - 17, 94, 34, plot); r(PCX - 47, PCY - 17, 94, 2, '#b07a52'); r(PCX - 47, PCY + 15, 94, 2, '#6a4430'); r(PCX - 40, PCY - 10, 70, 10, G[3]); }
+  else if (sh === 'heart') { const hm = (c, s) => { for (let y = -24; y <= 26; y++) for (let xx = -60; xx <= 60; xx++) { const u = xx / 58 * 1.3 / s, v = -y / 26 * 1.3 / s + .25; if ((u * u + v * v - 1) ** 3 - u * u * v * v * v <= 0) p(PCX + xx, PCY + y, c); } }; hm(O, 1.04); hm(plot, 1); }
+  else if (sh === 'bed') { mound(50, 21); for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2, fx = PCX + Math.cos(a) * 50, fy = PCY + Math.sin(a) * 21, c = T.fl[i % 3]; p(fx, fy - 1, c); p(fx - 1, fy, c); p(fx + 1, fy, c); p(fx, fy + 1, c); p(fx, fy, '#f1c25a'); } }
+  else if (sh === 'cloud') { cloudP(PCX, PCY, 30, '#fffdf8', '#e6e2f6'); }
+  else if (sh === 'oval') { mound(58, 18); ring(58, 18, 26); }
+  else { mound(48, 21); ring(48, 21, 24); }
+  if (sh === 'arch') { const A = c => { for (let t = 0; t <= 1; t += .004) { const a = Math.PI * (1 + t), xx = PCX + Math.cos(a) * 34, yy = PCY - 50 + Math.sin(a) * 40; r(xx - 2, yy - 2, 5, 5, c); } r(PCX - 36, PCY - 50, 5, 50, c); r(PCX + 32, PCY - 50, 5, 50, c); }; ol(A, STN[2], STN[0]); }
+  // 5) 테마 소품: 나무 · 울타리 · 호박 · 해초 등 (양옆)
+  const tree = (a, b, s) => {
+    const C = T.tc; x.globalAlpha = .4; el(a + 2, b + 1, s * 1.1, s * .3, '#0f1d1a'); x.globalAlpha = 1;
+    if (T.tree === 'pine') { r(a - 1, b - s * .5, 3, s * .5, '#5a3e3a'); for (let t = 0; t < 3; t++) { const ty = b - s * .45 - t * s * .45, tw = s * (.85 - t * .2); ol(c => { x.fillStyle = c; x.beginPath(); x.moveTo(a, ty - s * .55); x.lineTo(a + tw, ty); x.lineTo(a - tw, ty); x.fill(); }, C[1]); x.fillStyle = C[2]; x.beginPath(); x.moveTo(a, ty - s * .5); x.lineTo(a - tw * .2, ty - 1); x.lineTo(a - tw + 1, ty - 1); x.fill(); if (T.snow) { r(a - tw * .6, ty - 2, tw * 1.2, 1, '#ffffff'); p(a, ty - s * .55, '#ffffff'); } } return; }
+    if (T.tree === 'dead') { ol(c => { r(a - 2, b - s * 1.6, 4, s * 1.6, c); for (const [dir, st, l] of [[-1, 1.2, .9], [1, .95, .8], [-1, .6, .55], [1, 1.45, .5]]) for (let k = 0; k < s * l; k++) r(a + dir * (k + 1), b - s * st - k * .8, 2, 2, c); }, C[2]); r(a - 2, b - s * 1.6, 1, s * 1.6, C[3]); return; }
+    if (T.tree === 'weed') { for (let k = 0; k < 4; k++) { const bx = a + (k - 1.5) * 3; for (let y = 0; y < s * (1.2 + (k % 2) * .5); y++) { const wx = bx + Math.round(Math.sin(y * .3 + k) * 1.5); p(wx, b - y, C[1 + (y % 3 === 0 ? 1 : 0)]); p(wx + 1, b - y, C[0]); } } return; }
+    if (T.tree === 'cloudtree') { r(a - 1, b - s * .6, 3, s * .6, '#d9c4b0'); ol(c => { el(a, b - s, s * .9, s * .6, c); el(a - s * .5, b - s * .8, s * .5, s * .4, c); el(a + s * .5, b - s * .8, s * .5, s * .4, c); }, C[2], '#c9b6d8'); el(a - s * .3, b - s * 1.15, s * .4, s * .25, C[3]); return; }
+    r(a - 1, b - s * .6, 3, s * .6, '#4a3340'); r(a - 1, b - s * .6, 1, s * .6, '#6a4b55');
+    ol(c => { el(a, b - s * .9, s * .8, s * .65, c); el(a - s * .55, b - s * .65, s * .45, s * .4, c); el(a + s * .55, b - s * .65, s * .45, s * .4, c); }, C[1]);
+    el(a + s * .3, b - s * .6, s * .5, s * .35, C[0]); el(a - s * .3, b - s * 1.05, s * .45, s * .35, C[2]); el(a - s * .4, b - s * 1.15, s * .2, s * .15, C[3]);
+    if (T.tree === 'blossom') for (let q = 0; q < s * 1.5; q++) p(a + (R() - .5) * s * 1.4, b - s * .9 + (R() - .5) * s, C[3]);
+  };
+  if (T.tree && T.tree !== 'none') { tree(64, HY + 6, 14); tree(204, HY + 8, 15); tree(44, HY + 30, 12); tree(224, HY + 34, 12); }
+  if (T.fence) { for (let xx = 2; xx < W; xx += 8) { r(xx, HY - 20, 2, 22, '#1b1736'); r(xx, HY - 20, 1, 22, '#2f2a55'); p(xx, HY - 22, '#2f2a55'); r(xx - 1, HY - 21, 4, 1, '#1b1736'); } r(0, HY - 14, W, 2, '#1b1736'); r(0, HY - 6, W, 2, '#1b1736'); }
+  if (T.pumpkin) [[78, HY + 20], [192, HY + 24]].forEach(([a, b]) => { ol(c => { el(a, b, 6, 4.5, c); el(a - 4, b, 3.5, 4, c); el(a + 4, b, 3.5, 4, c); }, '#e9873a'); el(a - 2, b - 1, 2, 2, '#f6b25e'); r(a, b - 7, 1, 3, '#4a6a3a'); });
+  if (T.bubbles) for (let k = 0; k < 14; k++) { const a = 50 + R() * (W - 100), b = 100 + R() * (HY - 110); p(a, b, '#bfe4ff'); p(a + 1, b - 1, '#e8f6ff'); }
+  if (T.petals) for (let k = 0; k < 30; k++) { const a = R() * W, b = HY + 3 + R() * (H - HY - 6); p(a, b, '#ffc4d6'); p(a + 1, b, '#f49ab7'); }
+  if (T.sparkle) for (let k = 0; k < 10; k++) { const a = 50 + R() * (W - 100), b = 100 + R() * (HY - 100); p(a, b, '#fff3b0'); p(a - 1, b, '#f1c25a'); p(a + 1, b, '#f1c25a'); p(a, b - 1, '#f1c25a'); p(a, b + 1, '#f1c25a'); }
+  // 꽃 무리 (터 바깥)
+  if (!T.studio && !T.cloudFloor) for (let k = 0; k < 9; k++) { const a = 20 + R() * (W - 40), b = HY + 10 + R() * (H - HY - 14); if (((a - PCX) / 58) ** 2 + ((b - PCY) / 28) ** 2 < 1) continue; for (const [dx, dy] of [[0, 0], [3, 1], [1, 3]]) { const c = T.fl[(k + dx) % 3], fx = a + dx, fy = b + dy; p(fx, fy - 1, c); p(fx - 1, fy, c); p(fx + 1, fy, c); p(fx, fy, '#f1c25a'); p(fx, fy + 1, G[0]); } }
+  return (PXB.cache[key] = cv.toDataURL());
+}
+const _bgSVGvec = bgSVG;
+bgSVG = function (g, pfx = '') {
+  if (typeof document === 'undefined') return _bgSVGvec(g, pfx);
+  const th = TH[g.theme] || THEMES[2];
+  return `<image href="${pxBack(g)}" x="${PXB.X0}" y="${PXB.Y0}" width="${PXB.W * PXB.S}" height="${PXB.H * PXB.S}" preserveAspectRatio="none" style="image-rendering:pixelated" image-rendering="optimizeSpeed"/>` + ambSVG(th.amb === 'stars' ? null : th.amb, th.id.length);
+};
+
+/* 물뿌리개 · 씨앗 (도트) */
+const WCAN = { can: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAANgAAACoCAYAAACCAiAsAAADzklEQVR42u3dv0sWcRwH8E8ZDSE1BE6OtSSRLo7ZYpOgUJZRS1E0SNAWCAr5QNCUi0M4R/5IMHBzscYmSZ5Jl0AIgoYa2sL+gbunTu967sfrNZ5wPtzx5nO8+d59IwAAAAAAOjnhEnQ2PblxWKbfs7g24Z5VyEmXAAQMBAwQMBAwqINToRXsfIFO95Tq9/f3DSf+/vGRmdA6mmAgYICAgYCBgAFhLWIcvy0sWytYtPWtVuLxg2+ftIsmGAgYIGAgYCBgQDSjRexWW5jWzuXlxuisdtEEAwQMBAwEDBAwCC1ilKgtzNoKFt22pb25HAW3jk1rF/P67mXam+MmGHhEBAEDBAwEDMJ3EcMbvkXJ+nvWt1qH3VjTGBVvC188Wc3l/O8/JLe+Jhh4RAQBAwQMBAxCixjWpFHttvDsxWuJx3/ubWf6v+13F0ww8IgIAgYIGAgYhBaxagYGLqccX3XXI6Ld3nURIr0tXFneSTx+e2rQBAOPiCBggICBgEFoEaOka8nu3R/PdJ7dnS+hPUtvUyPj9xXT3piu6/cSs7aFJhh4RAQBAwQMBAzC7irx/9rC56+S28K9z8nnWX6z6S6G70wedRee+cdvc/m/Azf3TTDwiAgCBggYCBiEtYhR0u8KTt0dC2sRI/NaxKpfh7z27J57fSeK3LPbBAOPiCBggICBgEE0skXMq72JirzhS9SiLYwu7Z1tgoFHRBAwQMBAwCCsRSzA+Z6l5OND2c5zqXfb3e1g5WAnl/OsR29UuS0s+o1sEww8IoKAAQIGAgZR6xYxr1Yn65uhC/HQXYnmrS28MjRY6JvX3fp+owkGAgYCBggYCBiEtYjHMD4yk3j8++9su6tE6h7N193dDto/8vouYiuXtjBy+q5j2XZ7McFAwEDAAAEDAYPQIkKKrG1hVHxvaBMMBAwEDBAwEDAILSKkmHu66iKYYCBgIGCAgIGAQWgRSfLowbnkP+x/TTy89PFM8nmu/sr0f9POU1fzC7eiCmsOTTAQMBAwQMBAwCC0iMS/toVpsraFTVP1ttAEAwEDAQMEDAQMopEt4uLaRGJ70983nLhrxo3R2chyvOryWlvYtDWHdW0LTTAQMBAwQMBAwCCsRYy/761MHKldrHpbmNYKpqlrW2iCgYCBgAECBgIGoUWMo69RzGr25Vg0qV2sq6a1hSYYCBgIGCBgIGAQWsTIvzWantw4dPkxwQABAwEDAQMEDMLuKpm1nm26K5hggICBgIGAAQIGZVK6t07zejOa8OayCQYCBggYCBgIGAAAAAAAAAAAAADQfX8AUgsF+qMAHisAAAAASUVORK5CYII=", seed: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAAA8CAYAAACZ1L+0AAABH0lEQVR42u3bP2oCURCA8TF4AC9gm2LBLtinSpfEAwj2niDXCAgpvUH+dFbp0wpb2IlgYZUbmAvEYuCJ+/D3lcvjMbvfzjDMvo0AAAC4Rnq1BNoMm2Nmfbtrq7i3G+8gAQSAAAJwGfq1dDvvi+fUPpN5HGvojmQAAQSAAAIQlc+CsrOaU2S7nSyT+UeRfUp1UzJACSIABBCA6NgsKNvVvEzvzhrocDT+9/pu/ZPaZ/ZwWySe5SqKfKGTAUoQASCAAFyI3qlup1S3UIqnxya1/vOr7VT8y9VGBihBIIAAEBA1zIK2+0OnAn19O8gAEEAACCAABBAAAggAAQSAAAJAAAEggABEuX/Esqej70eDq3pw3+vfcDpaCQIBBICAivkD2uoxIsq7GAYAAAAASUVORK5CYII=", cw: 36, ch: 28 };
+
+/* ---------- 도트 꽃: 새싹 → 줄기 → 봉오리 → 활짝 (색은 그림 색을 따름) ---------- */
+const PXF = { cache: {} };
+function pxMix(a, b, t) { const h = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)); const A = h(a), B = h(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); }
+function pxFlower(color, stage) {
+  color = /^#[0-9a-f]{6}$/i.test(color || '') ? color : '#f7c6d3';
+  const key = color + stage; if (PXF.cache[key]) return PXF.cache[key];
+  const W = 24, H = 34, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
+  const M = Array.from({ length: H }, () => Array(W).fill(null));
+  const p = (a, b, c) => { a = Math.round(a); b = Math.round(b); if (a >= 0 && a < W && b >= 0 && b < H) M[b][a] = c; };
+  const el = (cx, cy, rx, ry, f) => { for (let yy = Math.floor(cy - ry - 1); yy <= cy + ry + 1; yy++) for (let xx = Math.floor(cx - rx - 1); xx <= cx + rx + 1; xx++) { const dx = (xx + .5 - cx) / rx, dy = (yy + .5 - cy) / ry; if (dx * dx + dy * dy <= 1) p(xx, yy, typeof f === 'function' ? f(dx, dy) : f); } };
+  const PL = pxMix(color, '#ffffff', .55), PM = color, PD = pxMix(color, '#4a2f6e', .38);
+  const GL = '#9cc486', GM = '#6a9a5a', GD = '#3f6a42', YL = '#ffe79a', YM = '#f1c25a', YD = '#c98a2a';
+  const top = [30, 22, 14, 12, 12][stage];
+  // 줄기 (2칸, 살짝 휘어짐)
+  for (let y = top; y < H; y++) { const sx = 11 + Math.round(Math.sin(y * .22) * .7); p(sx, y, GM); p(sx + 1, y, GD); }
+  // 잎
+  const leaf = (cx, cy, dir, s) => el(cx, cy, 3.6 * s, 1.8 * s, (dx, dy) => dy < -.1 ? GL : (dx * dir > .5 ? GD : GM));
+  if (stage >= 0) { leaf(8.5, 31, -1, stage === 0 ? .7 : 1); leaf(15.5, 30, 1, stage === 0 ? .7 : 1); }
+  if (stage >= 2) { leaf(7.5, 24, -1, 1); leaf(16, 20, 1, .9); }
+  if (stage === 3) { // 봉오리
+    el(12, 9, 3.2, 4.6, (dx, dy) => dx < -.3 && dy < .2 ? PL : (dx > .45 || dy > .6 ? PD : PM));
+    p(10, 13, GM); p(11, 13, GL); p(13, 13, GM); p(14, 13, GD); p(9, 12, GM); p(15, 12, GD);
+  }
+  if (stage === 4) { // 활짝
+    for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + i * Math.PI * 2 / 5, cx = 12 + Math.cos(a) * 5, cy = 9 + Math.sin(a) * 5;
+      el(cx, cy, 3.9, 3.9, (dx, dy) => (dx + dy < -.7 ? PL : dx + dy > .9 ? PD : PM)); }
+    for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + (i + .5) * Math.PI * 2 / 5; p(12 + Math.cos(a) * 3.2, 9 + Math.sin(a) * 3.2, PD); }
+    el(12, 9, 2.6, 2.6, (dx, dy) => (dx + dy < -.5 ? YL : dx + dy > .7 ? YD : YM)); p(11, 8, '#fffbe2');
+  }
+  if (stage === 0) { p(11, 29, GL); p(12, 28, GL); }
+  // 선택적 외곽선: 빛쪽(왼쪽 위)은 밝은 보라, 그림자쪽은 진하게
+  const out = M.map(r => r.slice());
+  for (let y = 0; y < H; y++) for (let xx = 0; xx < W; xx++) {
+    if (M[y][xx]) continue;
+    const n = [[0, 1], [1, 0], [0, -1], [-1, 0]].map(([a, b]) => (M[y + b] || [])[xx + a]);
+    if (!n.some(Boolean)) continue;
+    out[y][xx] = (n[0] || n[1]) && !(n[2] || n[3]) ? '#6b55b0' : '#2a2350';
+  }
+  for (let y = 0; y < H; y++) for (let xx = 0; xx < W; xx++) if (out[y][xx]) { x.fillStyle = out[y][xx]; x.fillRect(xx, y, 1, 1); }
+  return (PXF.cache[key] = cv.toDataURL());
+}
+const pxFlowerImg = (color, stage, y0 = -136) => `<image href="${pxFlower(color, stage)}" x="-48" y="${y0}" width="96" height="136" stroke="none" style="image-rendering:pixelated"/>`;
+
 /* =================== CORE =================== */
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1322,7 +1491,7 @@ function drawTextCanvas(x, it) {
 const tfOf = it => `translate(${f1(it.x)} ${f1(it.y)}) rotate(${f1(it.r || 0)}) scale(${f1(it.s * 100) / 100})`;
 function artOf(it, ex) {
   const d = DEF[it.type]; if (!d) return '';
-  if (d.img) return `<image href="${d.img}" x="${-d.w / 2}" y="${-d.h / 2}" width="${d.w}" height="${d.h}"/>`;
+  if (d.img) return `<image href="${d.img}" x="${-d.w / 2}" y="${-d.h / 2}" width="${d.w}" height="${d.h}"${d.px ? ' style="image-rendering:pixelated"' : ''}/>`;
   try { return d.svg({ ...it.p, _ex: ex }); } catch (e) { console.warn(it.type, e); return ''; }
 }
 function itemSVG(it, o = {}) {
@@ -1598,7 +1767,7 @@ function colorPanel() {
   });
 }
 function themeCard(t, on, pfx) { return `<button class="optCard${on ? ' on' : ''}" data-theme="${t.id}"><svg viewBox="0 380 1000 760" aria-hidden="true"><defs>${skyDefs({ theme: t.id }, pfx + t.id)}</defs>${bgSVG({ theme: t.id, shape: 'circle' }, pfx + t.id)}</svg><b>${t.name}</b></button>`; }
-function shapeCard([k, n], on) { return `<button class="optCard${on ? ' on' : ''}" data-shape="${k}"><svg viewBox="140 600 720 520" aria-hidden="true"><rect x="0" y="0" width="1000" height="1250" fill="#f7f0e4"/><g stroke="${INK}" stroke-width="${SW}" stroke-linejoin="round">${plotSVG(k, TH.pastel)}</g></svg><b>${n}</b></button>`; }
+function shapeCard([k, n], on) { const t = (App.draft && App.draft.theme) || (Ed.g && Ed.g.theme) || 'moon'; return `<button class="optCard${on ? ' on' : ''}" data-shape="${k}"><svg viewBox="160 690 680 420" aria-hidden="true">${bgSVG({ theme: t, shape: k })}</svg><b>${n}</b></button>`; }
 function bgPanel() {
   const g = Ed.g, prev = snapState(); let changed = false;
   openSheet(`<h3>배경과 날씨</h3><label class="f">배경 테마</label><div class="cardGrid" id="bpT">${themesPick().map(t => themeCard(t, g.theme === t.id, 'b')).join('')}</div>
@@ -1674,8 +1843,7 @@ const OPENING = ['마음에 들지 않는 그림이 있으신가요?', '아무�
 let openTimer = null, openDone = false;
 function runOpening() {
   const o = $('#opening'); o.innerHTML = ''; o.classList.remove('gone'); $('#mainMenu').classList.add('hidden'); openDone = false; let i = 0;
-  const step = () => { if (openDone) return; if (i < OPENING.length) { o.innerHTML = `<p>${esc(OPENING[i++])}</p>`; openTimer = setTimeout(step, RM() ? 300 : 2300); } else finishOpening(); };
-  step();
+  finishOpening();
 }
 function finishOpening() { if (openDone) return; openDone = true; clearTimeout(openTimer); $('#opening').classList.add('gone'); $('#mainMenu').classList.remove('hidden'); const p = $('#tPop'); if (p) { p.classList.remove('tpop'); void p.getBBox(); p.classList.add('tpop'); } }
 $('#scr-title').addEventListener('pointerdown', e => { Snd.init(); if (!openDone && !e.target.closest('button')) finishOpening(); });
@@ -1731,7 +1899,7 @@ function toSpace(skip) {
   show('space'); $('#scr-space .fBody').scrollTop = 0; Snd.fx('paper');
 }
 $('#shapeGrid').addEventListener('click', e => { const b = e.target.closest('[data-shape]'); if (!b) return; App.draft.shape = b.dataset.shape; $$('#shapeGrid .optCard').forEach(x => x.classList.toggle('on', x === b)); Snd.fx('click'); });
-$('#themeGrid').addEventListener('click', e => { const b = e.target.closest('[data-theme]'); if (!b) return; App.draft.theme = b.dataset.theme; $$('#themeGrid .optCard').forEach(x => x.classList.toggle('on', x === b)); Snd.fx('click'); });
+$('#themeGrid').addEventListener('click', e => { const b = e.target.closest('[data-theme]'); if (!b) return; App.draft.theme = b.dataset.theme; $$('#themeGrid .optCard').forEach(x => x.classList.toggle('on', x === b)); $('#shapeGrid').innerHTML = SHAPES.map(s => shapeCard(s, App.draft.shape === s[0])).join(''); Snd.fx('click'); });
 function toTomb() {
   const d = App.draft; const tombs = LIST.filter(x => x.cat === 'tomb' && !x.hidden && (!x.gift || App.owned.includes(x.id)));
   $('#tombGrid').innerHTML = tombs.map(t => `<button class="optCard${d.tomb === t.id ? ' on' : ''}" data-tomb="${t.id}">${t.img ? thumb(t) : `<svg viewBox="-76 -106 152 164" aria-hidden="true"><g stroke="${INK}" stroke-width="${SW}" stroke-linejoin="round" stroke-linecap="round">${t.svg({})}</g></svg>`}<b>${esc(t.name)}</b></button>`).join('');
@@ -1778,30 +1946,29 @@ async function startEnding() {
   const gh = g.items.find(i => i.type === 'pghost');
   if (gh) { const fx0 = gh.x, fy0 = gh.y, s0 = gh.s, t0 = performance.now(); await new Promise(r => { const f = t => { const k = Math.min(1, (t - t0) / (RM() ? 1 : 1500)), e = k * k * (3 - 2 * k); gh.x = fx0 + (430 - fx0) * e; gh.y = fy0 + (1010 - fy0) * e; gh.s = s0 + (1.7 - s0) * e; const el = itemEl(gh.id); el && el.setAttribute('transform', tfOf(gh)); if (k < 1) requestAnimationFrame(f); else r(); }; requestAnimationFrame(f); }); }
   END = { taps: 0, busy: false, phase: 'seed' };
-  const ge = $('#gEnd'); ge.innerHTML = `<g id="eSeed" transform="translate(560 1110)"><g stroke="${INK}" stroke-width="${SW}">${E(0, 6, 16, 5, '#000', NS + ' opacity=".15"')}${E(0, 0, 10, 7, '#8a6a4a')}${L('M-4 -2q4 -3 8 0', 1.6, '#c9a27a')}</g></g><g id="eCan"></g><g id="eGrow"></g>`;
+  const ge = $('#gEnd'); ge.innerHTML = `<g id="eSeed"><image href="${WCAN.seed}" x="512" y="1080" width="96" height="60" style="image-rendering:pixelated"/></g><g id="eCan">${canSVG(0)}</g><g id="eGrow"></g>`;
   if (gh) speak(gh, '여기에 작은 씨앗을 심을게.');
   Snd.fx('pop'); const sp = toScreen(560, 1110); FX.burst(sp.x, sp.y, 8, ['#fff6d8']);
   endPrompt('씨앗을 톡톡 눌러 물을 주세요 (0/3)');
 }
+function canSVG(rot) { return `<g transform="translate(650 1040) rotate(${-rot})"><g transform="scale(-1 1)"><image href="${WCAN.can}" x="-75" y="-58" width="150" height="117" style="image-rendering:pixelated"/></g></g>`; }
 function endPrompt(t) { let p = $('#endPrompt'); if (!t) { p && p.remove(); return; } if (!p) { p = document.createElement('div'); p.id = 'endPrompt'; p.className = 'prompt'; p.innerHTML = '<div class="bubble"></div>'; document.body.appendChild(p); } p.firstChild.textContent = t; }
 async function endTap() {
   if (!END || END.busy || END.phase !== 'seed') return; END.busy = true; END.taps++; Snd.init(); Snd.fx('drop');
-  $('#eCan').innerHTML = `<g transform="translate(640 1030) rotate(-28)" stroke="${INK}" stroke-width="${SW}" stroke-linejoin="round"><path d="M-30 -20H24V24H-30Z" fill="#b9cdf0"/><path d="M24 -10L60 -30L64 -24L26 6Z" fill="#b9cdf0"/><path d="M-30 -10C-52 -10 -52 14 -30 14" fill="none"/><rect x="-34" y="-26" width="62" height="8" rx="3" fill="#8fb3d9"/></g>` +
-    [0, 1, 2, 3, 4].map(i => `<circle cx="${590 + i * 4}" cy="${1060 + i * 8}" r="4" fill="#a9d4ea" stroke="none" opacity=".9"/>`).join('');
+  $('#eCan').innerHTML = canSVG(14); await sleep(90); $('#eCan').innerHTML = canSVG(28) + [0, 1, 2, 3, 4, 5].map(i => `<rect class="drip" style="animation-delay:${i * 60}ms" x="${576 - i * 3 + (i % 2) * 8}" y="${1052 + i * 8}" width="10" height="10" fill="${i % 2 ? '#d8f0ff' : '#8cc6ea'}"/>`).join('');
   const sp = toScreen(570, 1100); for (let i = 0; i < 8; i++) FX.add({ k: 'dot', x: sp.x + (Math.random() - .5) * 20, y: sp.y - 30, vx: (Math.random() - .5) * 40, vy: 60 + Math.random() * 60, g: 300, life: .6, s: 6, c: '#a9d4ea' });
   endPrompt(`씨앗을 톡톡 눌러 물을 주세요 (${END.taps}/3)`);
-  await sleep(550); $('#eCan').innerHTML = ''; END.busy = false;
+  await sleep(520); $('#eCan').innerHTML = canSVG(0); END.busy = false;
   if (END.taps >= 3) { END.phase = 'grow'; endPrompt(''); growFlower(); }
 }
 async function growFlower() {
-  const g = Ed.g, eg = $('#eGrow'), c = g.color || '#f7c6d3'; $('#eSeed').innerHTML = '';
-  const st = (k) => `<g transform="translate(560 1110)" stroke="${INK}" stroke-width="${SW}" stroke-linejoin="round" stroke-linecap="round">${k > 0 ? D(`M0 0C-3 ${f1(-20 * k)} 3 ${f1(-40 * k)} 0 ${f1(-62 * k)}`, 3, '#86a87b') : ''}${k > .4 ? leaf(0, -18, -150, 22 * Math.min(1, (k - .4) / .4)) + leaf(0, -30, -30, 20 * Math.min(1, (k - .4) / .4)) : ''}</g>`;
-  const t0 = performance.now(), dur = RM() ? 10 : 1800;
-  await new Promise(r => { const f = t => { const k = Math.min(1, (t - t0) / dur); eg.innerHTML = st(k) + (k > .7 ? `<g transform="translate(560 ${f1(1110 - 62)}) scale(${f1((k - .7) / .3 * .5)})">${E(0, 0, 9, 13, c, `stroke="${INK}" stroke-width="${SW}"`)}</g>` : ''); if (k < 1) requestAnimationFrame(f); else r(); }; requestAnimationFrame(f); });
-  await sleep(RM() ? 50 : 500);
-  const t1 = performance.now(); Snd.fx('bloom');
-  await new Promise(r => { const f = t => { const k = Math.min(1, (t - t1) / (RM() ? 10 : 1300)), e = 1 - Math.pow(1 - k, 3); eg.innerHTML = st(1) + `<g transform="translate(560 1048) rotate(${f1((1 - e) * -40)}) scale(${f1(.3 + e * .9)})" stroke="${INK}" stroke-width="${SW}" stroke-linejoin="round">${blossom(0, 0, 30, c, '#fff6d8')}</g>`; if (k < 1) requestAnimationFrame(f); else r(); }; requestAnimationFrame(f); });
-  const sp = toScreen(560, 1048); FX.burst(sp.x, sp.y, 40, ['#fff6d8', c, '#ffffff', '#f7c6d3'], 260);
+  const g = Ed.g, eg = $('#eGrow'), c = g.color || '#f7c6d3'; $('#eCan').innerHTML = '';
+  // 도트 꽃: 칸칸이 자라는 프레임 애니메이션 (위치·크기는 완성 후 놓이는 꽃과 같게)
+  const fr = (stg, sc = 1) => `<g transform="translate(560 1084) scale(${f1(1.25 * sc)})">${pxFlowerImg(c, stg, -80)}</g>`;
+  for (const [stg, ms] of [[0, 380], [1, 380], [2, 420], [3, 560]]) { eg.innerHTML = fr(stg); Snd.fx('pop'); await sleep(RM() ? 40 : ms); }
+  Snd.fx('bloom');
+  for (const [sc, ms] of [[.7, 90], [1.15, 110], [1, 60]]) { eg.innerHTML = fr(4, sc); await sleep(RM() ? 10 : ms); }
+  const sp = toScreen(560, 1040); FX.burst(sp.x, sp.y, 40, ['#fff6d8', c, '#ffffff', '#f7c6d3'], 260);
   if (!RM()) for (let i = 0; i < 26; i++) FX.add({ k: 'petal', x: Math.random() * innerWidth, y: -20, vx: Math.random() * 2, vy: 60 + Math.random() * 80, g: 6, life: 4 + Math.random() * 2, s: 6, c: pick([c, '#f7c6d3', '#fffaf2']) });
   eg.innerHTML = ''; const old = g.items.find(i => i.type === 'bloom'); if (old) g.items.splice(g.items.indexOf(old), 1);
   const bl = mkItem('bloom', 560, 1084, { color: c }); bl.s = 1.25; g.items.push(bl); renderItems(); g.done = true; saveGrave(g, true);
@@ -1809,13 +1976,20 @@ async function growFlower() {
 }
 function endMessages() {
   const w = document.createElement('div'); w.className = 'endMsg'; w.id = 'endMsg'; document.body.appendChild(w); let i = 0;
-  w.innerHTML = '<div id="emBody"></div><svg class="emArrow" id="emHint" viewBox="0 0 7 5" width="21" height="15" shape-rendering="crispEdges" aria-label="다음"><path d="M0 0h7v1H0zM1 1h5v1H1zM2 2h3v1H2zM3 3h1v1H3z" fill="#f1e6ff"/><path d="M0 1h1v1H0zM6 1h1v1H6zM1 2h1v1H1zM5 2h1v1H5zM2 3h1v1H2zM4 3h1v1H4zM3 4h1v1H3z" fill="#2a2350"/></svg>';
-  const next = () => { if (i < ENDING.length) { const p = document.createElement('p'); p.textContent = ENDING[i++]; $('#emBody').appendChild(p); p.scrollIntoView({ behavior: RM() ? 'auto' : 'smooth', block: 'end' }); clearTimeout(w.t); w.t = setTimeout(next, RM() ? 900 : 3400); } else finalScreen(); };
-  w.onclick = () => next(); next();
+  w.innerHTML = `<div class="emPaper"><p class="emNo" id="emNo"></p><div id="emBody"></div>
+    <button class="emNext" id="emNext" aria-label="다음 글"><svg viewBox="0 0 6 7" width="18" height="21" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 0h2v1h1v1h1v1h1v1h-1v1h-1v1h-1v1H0z" fill="currentColor"/></svg></button></div>`;
+  const show = () => {
+    if (i >= ENDING.length) { finalScreen(); return; }
+    $('#emNo').textContent = `${i + 1} / ${ENDING.length}`;
+    $('#emBody').innerHTML = `<p>${esc(ENDING[i])}</p>`; i++;
+    $('#emNext').setAttribute('aria-label', i >= ENDING.length ? '마치기' : '다음 글');
+  };
+  $('#emNext').onclick = e => { e.stopPropagation(); Snd.fx('paper'); show(); };
+  show();
 }
 function finalScreen() {
   const w = $('#endMsg'); if (!w) return; clearTimeout(w.t); w.onclick = null; const c = (Ed.g && Ed.g.color) || '#f7c6d3';
-  w.innerHTML = `<svg viewBox="-60 -70 120 130" width="120" height="130" aria-hidden="true" style="animation:pop .8s"><g stroke="${INK}" stroke-width="${SW}" stroke-linejoin="round">${stem('M0 52C-3 30 3 10 0 -6')}${leaf(0, 26, -150, 22)}${leaf(0, 14, -30, 20)}${blossom(0, -22, 26, c, '#fff6d8')}</g></svg><h2>그림 묘지</h2><p class="en">BLOOM FROM FAILURE</p>
+  w.innerHTML = `<img src="${pxFlower(c, 4)}" alt="" width="96" height="136" style="image-rendering:pixelated;animation:pop .6s steps(4)"><h2>그림 묘지</h2><p class="en">BLOOM FROM FAILURE</p>
   <div class="endBtns"><button class="btn pri" data-e="img">나의 묘지 저장하기</button><button class="btn lav" data-e="card">작품 성장 기록 저장하기</button><button class="btn" data-e="edit">묘지 다시 꾸미기</button><button class="btn gold" data-e="next">다음 그림을 그리러 가기</button></div>`;
   w.querySelectorAll('[data-e]').forEach(b => b.onclick = e => { e.stopPropagation(); const k = b.dataset.e; Snd.fx('click'); if (k === 'img') exportSheet(Ed.g); else if (k === 'card') cardSheet(Ed.g); else if (k === 'edit') { w.remove(); END = null; Ed.mode = 'edit'; $('#scr-edit').classList.remove('viewing'); } else newPaper(); });
 }
@@ -2169,7 +2343,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { Snd
   document.addEventListener('pointerdown', () => { Snd.init(); Snd.apply(); }, { once: true });
 })();
 
-window.closeSheet=closeSheet; window.__G={Ed,App,DEF,toScreen,select,settingsSheet,importBackup,closeSheet};
+window.closeSheet=closeSheet; window.__G={pxFlower,endMessages,pxBack,Ed,App,DEF,toScreen,select,settingsSheet,importBackup,closeSheet};
 }
 </script>
 </body>
