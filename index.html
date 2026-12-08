@@ -444,7 +444,7 @@ const L = (d, w = 3, c = INK, e = '') => `<path d="${d}" fill="none" stroke="${c
 const D = (d, w, c) => L(d, w + 3, INK) + L(d, w, c);           // 외곽선 있는 굵은 선
 const H = d => L(d, 3, '#fff', 'stroke-opacity=".7"');
 const G = (t, s) => `<g transform="${t}">${s}</g>`;
-const TX = (x, y, s, size, fill = INK, e = '') => `<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" stroke="none" text-anchor="middle" font-family="Jua, sans-serif" ${e}>${s}</text>`;
+const TX = (x, y, s, size, fill = INK, e = '', fam = 'Jua') => `<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" stroke="none" text-anchor="middle" font-family="${fam}, sans-serif" ${e}>${s}</text>`;
 
 function heartD(x, y, s) {
   return `M${f1(x)} ${f1(y + s * .9)}C${f1(x - s * .6)} ${f1(y + s * .45)} ${f1(x - s)} ${f1(y + s * .1)} ${f1(x - s)} ${f1(y - s * .35)}C${f1(x - s)} ${f1(y - s * .8)} ${f1(x - s * .55)} ${f1(y - s)} ${f1(x - s * .25)} ${f1(y - s * .92)}C${f1(x - s * .1)} ${f1(y - s * .88)} ${f1(x)} ${f1(y - s * .75)} ${f1(x)} ${f1(y - s * .62)}C${f1(x)} ${f1(y - s * .75)} ${f1(x + s * .1)} ${f1(y - s * .88)} ${f1(x + s * .25)} ${f1(y - s * .92)}C${f1(x + s * .55)} ${f1(y - s)} ${f1(x + s)} ${f1(y - s * .8)} ${f1(x + s)} ${f1(y - s * .35)}C${f1(x + s)} ${f1(y + s * .1)} ${f1(x + s * .6)} ${f1(y + s * .45)} ${f1(x)} ${f1(y + s * .9)}Z`;
@@ -738,8 +738,20 @@ gd('flowerchair', '꽃으로 장식된 의자', p => D('M-24 46V0M24 46V0M-24 -4
 /* ---------- H. 작품 기록 (내가 쓴 내용이 들어갑니다) ---------- */
 function picFit(max = 70) { let w = max, h = max * CURA; if (h > max * 1.15) { h = max * 1.15; w = h / CURA; } return [w, h]; }
 const picUse = (x, y, w, h, clip = '') => `<use href="#pic" x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" ${clip ? `clip-path="url(#${clip})"` : ''} stroke="none"/>`;
+
+/* ---------- 도트 기록 소품 도구: 4단위 칸, 선이 없는 사각형만 ---------- */
+const K = (x, y, w, h, c) => R(x, y, w, h, 0, c, 'stroke="none"');
+const PXO = '#2a2350';
+function pxPat(rows, x0, y0, u, map, oc = PXO) { let s = '', o = ''; rows.forEach((r, j) => [...r].forEach((ch, i) => { if (ch === '.' || !map[ch]) return; const x = x0 + i * u, y = y0 + j * u; o += K(x - u / 2, y - u / 2, u * 2, u * 2, oc); s += K(x, y, u, u, map[ch]); })); return (oc ? o : '') + s; }
+const PX_HEART = ['.AA.AA.', 'ABBABBA', 'ABBBBBA', '.ABBBA.', '..ABA..', '...A...'];
+const PX_STAR = ['..A..', '.ABA.', 'ABBBA', '.ABA.', 'A...A'];
+const PX_BOW = ['AA.....AA', 'ABA...ABA', 'ABBACABBA', 'ABA.C.ABA', 'AA.A.A.AA', '...A.A...'];
+const PX_WING = ['....AAA', '..AABBA', '.ABBBBA', 'ABBBBBA', 'ABBBBA.', '.ABBA..', '..AA...'];
+function pxBox(x, y, w, h, ramp, u = 4) { const [o, d, m, l] = ramp; return K(x - u, y - u, w + u * 2, h + u * 2, o) + K(x, y, w, h, m) + K(x, y, w, u, l) + K(x, y, u, h, l) + K(x, y + h - u, w, u, d) + K(x + w - u, y, u, h, d); }
+function pxFrame(w, h, ramp, b = 14) { return pxBox(-w / 2 - b, -h / 2 - b, w + b * 2, h + b * 2, ramp) + K(-w / 2 - 4, -h / 2 - 4, w + 8, h + 8, ramp[0]) + picUse(-w / 2, -h / 2, w, h); }
+function pxPencil(len, c, u = 4) { const x0 = -len / 2; return K(x0 - u, -u * 2.5, len + u * 2, u * 5, PXO) + K(x0, -u * 1.5, u * 3, u * 3, '#f2a7bb') + K(x0 + u * 3, -u * 1.5, u * 2, u * 3, '#c9ccd6') + K(x0 + u * 5, -u * 1.5, len - u * 10, u * 3, c) + K(x0 + u * 5, -u * 1.5, len - u * 10, u, '#fffaf0') + K(x0 + u * 5, u * .5, len - u * 10, u, '#00000022') + K(len / 2 - u * 5, -u * 1.5, u * 2, u * 3, '#f2d3a8') + K(len / 2 - u * 3, -u, u * 2, u * 2, '#f2d3a8') + K(len / 2 - u, -u / 2, u, u, '#3b2f4a'); }
 const frameItem = (id, name, draw, o = {}) => I(id, 'record', name, p => { const [w, h] = picFit(); return draw(w, h, p); }, { ds: 1.6, frame: true, ...o });
-frameItem('frame_goth', '검은 고딕 액자', (w, h) => P(`M${-w / 2 - 14} ${h / 2 + 14}V${-h / 2 - 6}Q${-w / 2 - 14} ${-h / 2 - 24} 0 ${-h / 2 - 32}Q${w / 2 + 14} ${-h / 2 - 24} ${w / 2 + 14} ${-h / 2 - 6}V${h / 2 + 14}Z`, '#2f2737') + picUse(-w / 2, -h / 2, w, h) + R(-w / 2, -h / 2, w, h, 0, 'none', 'stroke-width="2"') + C(0, -h / 2 - 20, 4, '#c9ccd6'));
+frameItem('frame_goth', '검은 고딕 액자', (w, h) => { const R0 = ['#0f0b18', '#1a1428', '#2f2737', '#4a3f5c']; let t = ''; for (let k = 0; k < 6; k++) { const hw = (w / 2 + 14) * (1 - k / 6); t += K(-hw - 4, -h / 2 - 14 - (k + 1) * 6 - 4, hw * 2 + 8, 10, R0[0]); } for (let k = 0; k < 6; k++) { const hw = (w / 2 + 14) * (1 - k / 6); t += K(-hw, -h / 2 - 14 - (k + 1) * 6, hw * 2, 6, k % 2 ? R0[2] : R0[3]); } return t + pxFrame(w, h, R0) + K(-6, -h / 2 - 44, 12, 12, '#c9ccd6') + K(-6, -h / 2 - 44, 4, 4, '#ffffff'); });
 frameItem('frame_gold', '앤티크 골드 액자', (w, h) => {
   const N = 'stroke="none"', u = 4, b = 14, X = -w / 2 - b, Y = -h / 2 - b, W2 = w + b * 2, H2 = h + b * 2;
   const k = (x, y, ww, hh, c) => R(x, y, ww, hh, 0, c, N);
@@ -749,28 +761,28 @@ frameItem('frame_gold', '앤티크 골드 액자', (w, h) => {
     + picUse(-w / 2, -h / 2, w, h)
     + [[X, Y], [X + W2 - 12, Y], [X, Y + H2 - 12], [X + W2 - 12, Y + H2 - 12]].map(([a, c]) => k(a - 2, c - 2, 16, 16, '#3b2a1e') + k(a, c, 12, 12, '#fff0b0') + k(a + 4, c + 4, 4, 4, '#c98a2a')).join('');
 });
-frameItem('frame_pink', '분홍색 리본 액자', (w, h) => R(-w / 2 - 11, -h / 2 - 11, w + 22, h + 22, 6, '#f6cfd8') + picUse(-w / 2, -h / 2, w, h) + bow(0, -h / 2 - 12, .75, '#e7aebb', '#d58fa2'));
-frameItem('frame_heart', '하트 액자', (w, h) => { const s = Math.max(w, h) * .62; return P(heartD(0, 0, s + 10), '#f0b6c4') + picUse(-s, -s, s * 2, s * 2, 'cpHeart') + P(heartD(0, 0, s + 1), 'none', 'stroke-width="2"'); });
-frameItem('frame_pearl', '진주 액자', (w, h) => R(-w / 2 - 12, -h / 2 - 12, w + 24, h + 24, 4, '#e7dcf6') + picUse(-w / 2, -h / 2, w, h) + pearls([...Array(6)].flatMap((_, i) => [[-w / 2 - 6 + i * (w + 12) / 5, -h / 2 - 6], [-w / 2 - 6 + i * (w + 12) / 5, h / 2 + 6]])));
-frameItem('frame_wing', '천사 날개 액자', (w, h) => G(`translate(${-w / 2 - 8} 0)`, wing(1, .8)) + G(`translate(${w / 2 + 8} 0)`, wing(-1, .8)) + R(-w / 2 - 9, -h / 2 - 9, w + 18, h + 18, 4, '#fffaf2') + picUse(-w / 2, -h / 2, w, h));
-frameItem('frame_wood', '빈티지 나무 액자', (w, h) => R(-w / 2 - 12, -h / 2 - 12, w + 24, h + 24, 2, '#a77a52') + L(`M${-w / 2 - 8} ${-h / 2 - 4}h${w * .4}M${w / 2 - w * .3} ${h / 2 + 6}h${w * .3}`, 1.5, '#7a5133') + picUse(-w / 2, -h / 2, w, h));
-frameItem('frame_lace', '레이스 액자', (w, h) => { const n = Math.round((w + 20) / 11); let s = ''; for (let i = 0; i <= n; i++) { const x = -w / 2 - 10 + i * (w + 20) / n; s += C(x, -h / 2 - 10, 6, '#fffdf8', 'stroke-width="2"') + C(x, h / 2 + 10, 6, '#fffdf8', 'stroke-width="2"'); } return s + R(-w / 2 - 10, -h / 2 - 10, w + 20, h + 20, 2, '#fffdf8', 'stroke-width="2"') + picUse(-w / 2, -h / 2, w, h); });
-frameItem('frame_star', '별 모양 액자', (w, h) => R(-w / 2 - 11, -h / 2 - 11, w + 22, h + 22, 4, '#c9b7e6') + picUse(-w / 2, -h / 2, w, h) + [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => P(starD(a * (w / 2 + 11), b * (h / 2 + 11), 11), '#f2d98f', 'stroke-width="2"')).join(''));
-frameItem('frame_pencil', '연필 장식 액자', (w, h) => G(`translate(0 ${-h / 2 - 8})`, pencilH(w + 30, '#f4d06f')) + G(`translate(0 ${h / 2 + 8}) rotate(180)`, pencilH(w + 30, '#e7aebb')) + G(`translate(${-w / 2 - 8} 0) rotate(90)`, pencilH(h + 14, '#9dbb8f')) + G(`translate(${w / 2 + 8} 0) rotate(-90)`, pencilH(h + 14, '#b9a7d6')) + picUse(-w / 2, -h / 2, w, h));
-const rc = (id, name, svg, o = {}) => I(id, 'record', name, svg, { ds: 1.5, editable: true, font: 'Nanum Pen Script', fs: 13, ...o });
+frameItem('frame_pink', '분홍색 리본 액자', (w, h) => pxFrame(w, h, ['#7a3a5a', '#d98aa4', '#f6cfd8', '#fff0f4'], 12) + pxPat(PX_BOW, -18, -h / 2 - 24, 4, { A: '#d58fa2', B: '#f6cfd8', C: '#b8607e' }));
+frameItem('frame_heart', '하트 액자', (w, h) => pxFrame(w, h, ['#7a2a45', '#d9708e', '#f0b6c4', '#ffe4ec'], 12) + [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => pxPat(PX_HEART, a * (w / 2 + 12) - 14, b * (h / 2 + 12) - 12, 4, { A: '#b8405e', B: '#ff8fae' })).join(''));
+frameItem('frame_pearl', '진주 액자', (w, h) => { let s = pxFrame(w, h, ['#4b3a82', '#b9a7e0', '#e7dcf6', '#f7f2ff'], 12); const n = 6; for (let i = 0; i <= n; i++) { const x = -w / 2 - 8 + i * (w + 8) / n; for (const y of [-h / 2 - 10, h / 2 + 2]) s += K(x - 2, y - 2, 12, 12, '#6b5a9c') + K(x, y, 8, 8, '#fdfbff') + K(x, y, 4, 4, '#ffffff') + K(x + 4, y + 4, 4, 4, '#d8cfee'); } return s; });
+frameItem('frame_wing', '천사 날개 액자', (w, h) => pxPat(PX_WING, -w / 2 - 44, -16, 6, { A: '#cf7aa6', B: '#fff6fb' }) + pxPat(PX_WING.map(r => [...r].reverse().join('')), w / 2 + 2, -16, 6, { A: '#cf7aa6', B: '#fff6fb' }) + pxFrame(w, h, ['#9c7a4a', '#e2c27a', '#fffaf2', '#ffffff'], 10));
+frameItem('frame_wood', '빈티지 나무 액자', (w, h) => pxFrame(w, h, ['#3e2a1e', '#7a5133', '#a77a52', '#c99a6c'], 12) + K(-w / 2 - 8, -h / 2 - 8, w * .4, 2, '#7a5133') + K(w / 2 - w * .3, h / 2 + 6, w * .3, 2, '#7a5133') + K(-w / 2 - 10, -h / 2 + h * .3, 2, h * .3, '#7a5133'));
+frameItem('frame_lace', '레이스 액자', (w, h) => { let s = ''; const n = Math.round((w + 20) / 12); for (let i = 0; i < n; i++) { const x = -w / 2 - 10 + i * (w + 20) / n; for (const y of [-h / 2 - 18, h / 2 + 10]) s += K(x - 2, y - 2, 12, 12, '#8a7fb0') + K(x, y, 8, 8, '#fffdf8') + K(x + 2, y + 2, 4, 4, '#e7dcf6'); } return s + pxFrame(w, h, ['#8a7fb0', '#e7dcf6', '#fffdf8', '#ffffff'], 10); });
+frameItem('frame_star', '별 모양 액자', (w, h) => pxFrame(w, h, ['#3b2f66', '#9a86d0', '#c9b7e6', '#e7dcff'], 12) + [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => pxPat(PX_STAR, a * (w / 2 + 12) - 10, b * (h / 2 + 12) - 10, 4, { A: '#c98a2a', B: '#ffe08a' })).join(''));
+frameItem('frame_pencil', '연필 장식 액자', (w, h) => K(-w / 2 - 4, -h / 2 - 4, w + 8, h + 8, PXO) + picUse(-w / 2, -h / 2, w, h) + G(`translate(0 ${-h / 2 - 12})`, pxPencil(w + 40, '#f4d06f')) + G(`translate(0 ${h / 2 + 12}) rotate(180)`, pxPencil(w + 40, '#e7aebb')) + G(`translate(${-w / 2 - 12} 0) rotate(90)`, pxPencil(h + 16, '#9dbb8f')) + G(`translate(${w / 2 + 12} 0) rotate(-90)`, pxPencil(h + 16, '#b9a7d6')));
+const rc = (id, name, svg, o = {}) => I(id, 'record', name, svg, { ds: 1.5, editable: true, font: 'Galmuri11', fs: 11, ...o });
 rc('memo', '작은 메모지', p => { const N = 'stroke="none"', k = (x, y, w, h, c) => R(x, y, w, h, 0, c, N), f = p.fill || '#fbeec1';
   return k(-40, -40, 80, 84, '#3b2f4a') + k(-36, -36, 72, 76, f) + k(-36, -36, 72, 4, '#fffaf0') + k(-36, -36, 4, 76, '#fffaf0') + k(32, -36, 4, 64, '#e2cf96')
     + k(20, 28, 20, 16, '#3b2f4a') + k(24, 28, 12, 12, '#e8d79f') + k(24, 28, 8, 8, '#d9c483') + k(20, 40, 4, 4, '#3b2f4a')
     + k(-12, -46, 24, 14, '#5c4f96') + k(-10, -44, 20, 10, '#c9b7e6') + k(-10, -44, 20, 3, '#e7dcff'); }, { tb: [-30, -30, 60, 60], src: 'goal', tint: true });
-rc('letter', '리본 편지', p => R(-40, -26, 80, 52, 3, p.fill || '#fffaf2') + L('M-40 -26L0 4L40 -26', 2) + L('M-16 -26V26', 5, '#8a2a45') + bow(-16, 0, .55, '#8a2a45', '#6a1e35'), { editable: false, tint: true });
-rc('misscard', '오답 체크 카드', p => R(-44, -52, 88, 104, 4, '#fffaf2') + R(-44, -52, 88, 18, 4, '#e7aebb') + TX(0, -39, '오답 체크', 9, '#fffaf2', 'font-weight="700"'), { tb: [-38, -30, 76, 78], src: 'misses', fs: 10, font: 'Gowun Dodum' });
-rc('todaynote', '오늘의 기록 노트', p => R(-40, -48, 80, 96, 3, '#fffaf2') + R(-40, -48, 80, 15, 3, '#b9a7d6') + TX(0, -37, '오늘의 기록', 8, '#fffaf2', 'font-weight="700"') + L('M-32 -16h64M-32 0h64M-32 16h64M-32 32h64', 1, '#dbe3ee'), { tb: [-34, -28, 68, 70], src: 'today' });
-rc('goalcard', '다음 그림 목표 카드', p => R(-46, -36, 92, 72, 6, '#fbeef2') + R(-40, -30, 80, 60, 4, 'none', 'stroke="#e7aebb" stroke-dasharray="4 3" stroke-width="2"') + P(starD(-38, -28, 9), '#e8cb7f', 'stroke-width="2"'), { tb: [-34, -24, 68, 50], src: 'goal' });
-const signD = c => D('M0 56V8', 3, '#b88a5e') + P('M-46 -14H36L46 -2L36 10H-46Z', c);
+rc('letter', '리본 편지', p => K(-40, -26, 80, 52, p.fill || '#fffaf2'), { editable: false, tint: true, hidden: true });
+rc('misscard', '오답 체크 카드', p => pxBox(-44, -52, 88, 104, [PXO, '#e2d6c6', '#fffaf2', '#ffffff']) + K(-44, -52, 88, 18, '#e7aebb') + K(-44, -52, 88, 4, '#f6cfd8') + K(-44, -38, 88, 4, '#c98aa0') + TX(0, -39, '오답 체크', 9, '#fffaf2', '', 'Galmuri11'), { tb: [-38, -30, 76, 78], src: 'misses', fs: 10 });
+rc('todaynote', '오늘의 기록 노트', p => pxBox(-40, -48, 80, 96, [PXO, '#e2d6c6', '#fffaf2', '#ffffff']) + K(-40, -48, 80, 15, '#b9a7d6') + K(-40, -48, 80, 4, '#d8cdf0') + [-28, -14, 0, 14, 28].map(x => K(x - 2, -54, 4, 10, '#8a7fb0') + K(x - 2, -54, 4, 3, '#c9ccd6')).join('') + TX(0, -37, '오늘의 기록', 8, '#fffaf2', '', 'Galmuri11') + [-16, 0, 16, 32].map(y => K(-32, y, 64, 2, '#dbe3ee')).join(''), { tb: [-34, -28, 68, 70], src: 'today' });
+rc('goalcard', '다음 그림 목표 카드', p => { let d = ''; for (let x = -40; x < 40; x += 8) d += K(x, -30, 4, 2, '#e7aebb') + K(x, 28, 4, 2, '#e7aebb'); for (let y = -30; y < 30; y += 8) d += K(-40, y, 2, 4, '#e7aebb') + K(38, y, 2, 4, '#e7aebb'); return pxBox(-46, -36, 92, 72, [PXO, '#e8c4d0', '#fbeef2', '#ffffff']) + d + pxPat(PX_STAR, -48, -40, 4, { A: '#c98a2a', B: '#ffe08a' }); }, { tb: [-34, -24, 68, 50], src: 'goal' });
+const signD = c => K(-4, 4, 8, 54, '#5a3e2a') + K(-2, 4, 4, 54, '#b88a5e') + K(-2, 4, 2, 54, '#d9a87a') + K(-50, -18, 84, 32, PXO) + K(34, -14, 4, 24, PXO) + K(38, -10, 4, 16, PXO) + K(42, -6, 4, 8, PXO) + K(-46, -14, 80, 24, c) + K(34, -10, 4, 16, c) + K(38, -6, 4, 8, c) + K(-46, -14, 80, 4, '#ffffff66') + K(-46, 6, 80, 4, '#00000022');
 rc('datesign', '제작 날짜 표지판', p => signD(p.fill || '#e7dcf6'), { tb: [-42, -12, 80, 20], src: 'date', font: 'Gaegu', fs: 12, tint: true, ds: 1.6 });
 rc('titlesign', '그림 제목 표지판', p => signD(p.fill || '#fbeec1'), { tb: [-42, -12, 80, 20], src: 'name', font: 'Jua', fs: 11, tint: true, ds: 1.6 });
 rc('timesign', '제작 시간 표지판', p => signD(p.fill || '#dfeccf'), { tb: [-42, -12, 80, 20], src: 'hours', font: 'Gaegu', fs: 12, tint: true, ds: 1.6 });
-rc('learnbook', '배운 점을 담은 작은 책', p => P('M0 -30C-16 -38 -36 -38 -48 -32V34C-36 28 -16 28 0 36Z', '#fffaf2') + P('M0 -30C16 -38 36 -38 48 -32V34C36 28 16 28 0 36Z', '#fffaf2') + L('M0 -30V36', 2) + R(-48, 34, 96, 6, 2, '#b9a7d6'), { tb: [-44, -28, 88, 54], src: 'learned', fs: 11 });
+rc('learnbook', '배운 점을 담은 작은 책', p => K(-52, -36, 104, 80, PXO) + K(-48, 30, 96, 10, '#7c66c2') + K(-48, 30, 96, 3, '#a993ea') + K(-48, -32, 46, 62, '#fffaf2') + K(2, -32, 46, 62, '#fffaf2') + K(-48, -32, 46, 4, '#ffffff') + K(42, -32, 6, 62, '#e8dccb') + K(-2, -34, 4, 68, '#5c4f96') + [-20, -10, 0, 10, 20].map(y => K(-40, y, 32, 2, '#e3d8ef') + K(8, y, 30, 2, '#e3d8ef')).join('') + K(28, -36, 6, 22, '#e892ad') + K(28, -16, 2, 4, '#e892ad') + K(32, -16, 2, 4, '#e892ad'), { editable: false });
 
 /* ---------- 수호 친구들 ---------- */
 const FT = ['오늘은 그림이 잘 그려졌어?', '지난번에 기록했던 목표 기억나?', '오늘도 고생 많았어.', '다음 그림에서는 조금 더 잘될 거야.', '나한테서 배운 건 잊지 마.', '이제 조금 성장한 것 같지?', '그림이 마음에 들지 않아도 너의 노력은 사라지지 않아.'];
@@ -797,7 +809,7 @@ I('pghost', 'record', '그림의 유령', p => ghost(p.color || '#c9b7e6', EX(p)
 I('bloom', 'flower', '피어난 꽃', p => pxFlowerImg(p.color || '#f7c6d3', 4, -80), { hidden: true, tint: true, ds: 1.4 });
 
 /* ---------- 오늘의 작은 선물 (선물로만 받는 한정 아이템) ---------- */
-const gf = (id, name, cat, svg, o = {}) => I(id, cat, name, svg, { gift: true, ...o });
+const gf = (id, name, cat, svg, o = {}) => I(id, cat, name, svg, { gift: true, hidden: true, ...o });
 gf('gift_goldbow', '금빛 리본', 'angel', p => bow(0, 0, 1.3, '#e8cb7f', '#c9a45c') + star4(26, -18, 6, '#fff6d8'));
 gf('gift_pearl', '반짝이는 진주', 'angel', p => E(0, 26, 26, 8, '#e7dcf6') + C(0, 0, 22, '#fbf8f2') + C(-7, -7, 6, '#fff', NS) + star4(20, -18, 7, '#fff6d8') + star4(-22, 14, 5, '#fff6d8'));
 gf('gift_moonrose', '달빛 장미', 'flower', p => glow(0, -24, 40, 'l') + roseItem('#d9d2f2', '#8f80b8')(p), { ds: 1.25 });
@@ -1247,6 +1259,22 @@ bgSVG = function (g, pfx = '') {
   if (typeof document === 'undefined') return _bgSVGvec(g, pfx);
   const th = TH[g.theme] || THEMES[2];
   return `<image href="${pxBack(g)}" x="${PXB.X0}" y="${PXB.Y0}" width="${PXB.W * PXB.S}" height="${PXB.H * PXB.S}" preserveAspectRatio="none" style="image-rendering:pixelated" image-rendering="optimizeSpeed"/>` + ambSVG(th.amb === 'stars' ? null : th.amb, th.id.length);
+};
+/* 날씨·분위기 입자도 네모 도트로 */
+ambSVG = function (kind, seed = 1) {
+  const r = rnd32(seed * 31 + 7); let s = ''; const q = v => Math.round(v / 6) * 6;
+  const sq = (x, y, c, w = 6) => `<rect x="${q(x)}" y="${q(y)}" width="${w}" height="${w}" fill="${c}" stroke="none"/>`;
+  const n = { stars: 0, sparkle: 18, hearts: 12, fireflies: 16, petals: 22, petals2: 16, snow: 50, rain: 70 }[kind] || 0;
+  for (let i = 0; i < n; i++) {
+    const x = r() * 1000, y = r() * 1250, d = (r() * 6).toFixed(2), du = (5 + r() * 6).toFixed(1);
+    if (kind === 'sparkle') { const yy = y * .8; s += `<g class="tw" style="animation-delay:${d}s">${sq(x, yy, '#fff6d8')}${sq(x - 6, yy, '#f1c25a')}${sq(x + 6, yy, '#f1c25a')}${sq(x, yy - 6, '#f1c25a')}${sq(x, yy + 6, '#f1c25a')}</g>`; }
+    else if (kind === 'hearts') { const hy = 1100 + r() * 200; s += `<g class="rise" style="animation-delay:${d}s;animation-duration:${du}s">${sq(x - 6, hy, '#f2b6c5')}${sq(x + 6, hy, '#f2b6c5')}${sq(x - 6, hy + 6, '#f2b6c5')}${sq(x, hy + 6, '#f2b6c5')}${sq(x + 6, hy + 6, '#f2b6c5')}${sq(x, hy + 12, '#f2b6c5')}</g>`; }
+    else if (kind === 'fireflies') { const fy = 520 + r() * 560; s += `<g class="ffly" style="animation-delay:${d}s;animation-duration:${du}s">${sq(x - 6, fy, '#7fa86a')}${sq(x + 6, fy, '#7fa86a')}${sq(x, fy - 6, '#7fa86a')}${sq(x, fy + 6, '#7fa86a')}${sq(x, fy, '#fff3a6')}</g>`; }
+    else if (kind === 'petals' || kind === 'petals2') s += `<g class="fall" style="animation-delay:-${d}s;animation-duration:${du}s">${sq(x, -60, kind === 'petals' ? '#f7c6d3' : '#e9c98f')}${sq(x + 6, -60, kind === 'petals' ? '#f49ab7' : '#d6b06a')}</g>`;
+    else if (kind === 'snow') s += `<g class="fall" style="animation-delay:-${d}s;animation-duration:${(+du + 3).toFixed(1)}s">${sq(x, -40, '#ffffff')}</g>`;
+    else if (kind === 'rain') s += `<g class="rain" style="animation-delay:-${(r() * 1).toFixed(2)}s;animation-duration:${(.6 + r() * .4).toFixed(2)}s"><rect x="${q(x)}" y="-60" width="4" height="24" fill="#a9c4dc" stroke="none"/></g>`;
+  }
+  return s;
 };
 
 /* 물뿌리개 · 씨앗 (도트) */
@@ -2163,7 +2191,7 @@ function parkCard(g) {
     ${g.image ? `<img class="pcImg" src="${g.image}" alt="원본 그림">` : ''}
     ${miss.length ? `<div class="pcSec"><b>아쉬웠던 점</b><div class="chips">${miss.map(m => `<span class="chip on" style="cursor:default">${esc(m)}</span>`).join('')}</div></div>` : ''}
     ${sec('이번 그림에서 배운 점', g.learned)}${sec('다음 그림의 목표', g.goal)}${sec('그림에 남긴 말', g.message)}
-    ${(g.letters || []).length ? `<div class="pcSec"><b>그림에게 남긴 편지 ${g.letters.length}통</b><p>${esc(g.letters[g.letters.length - 1].t)}</p></div>` : ''}
+
     <div class="acts"><button class="btn pri" data-m="edit">묘지 꾸미기</button><button class="btn lav" data-m="rec">기록장 열기</button></div>
     <div class="acts"><button class="btn sm" data-m="img">이미지 저장</button><button class="btn sm" data-m="card">기록 카드</button><button class="btn sm" data-m="more">더 보기</button></div></div>`, sh => sh.querySelectorAll('[data-m]').forEach(b => b.onclick = () => {
     const k = b.dataset.m; closeSheet();
@@ -2201,11 +2229,11 @@ function openRecord(g) {
   <label class="f">오답 체크</label><div class="chips" id="rMiss"></div>
   ${f('rGood', '이번 그림에서 잘한 점', g.good, 1)}${f('rWhy', '마음에 들지 않았던 이유', g.why, 1)}${f('rLearn', '이번 그림에서 배운 점', g.learned, 1)}${f('rGoal', '다음 그림의 목표', g.goal, 1)}${f('rMsg', '그림에 남긴 말', g.message)}
   <div class="acts" style="display:flex;gap:8px;margin-top:14px"><button class="btn pri" data-x="save" style="flex:1">기록 저장</button></div>
-  <h3 style="margin-top:26px">그림에게 남긴 편지</h3><div id="rLetters"></div><textarea id="rLetter" maxlength="300" placeholder="그림에게 짧은 편지를 남겨 보세요"></textarea><button class="btn sm" data-x="letter" style="margin-top:8px">편지 남기기</button>
+
   <h3 style="margin-top:26px">성장 비교 기록</h3><div id="rCmp"></div></div>`;
   const allMiss = MISSES.flatMap(([, l]) => l); const mc = chipGroup('#rMiss', [...new Set([...allMiss.filter(m => g.misses.includes(m)), ...g.misses])], { multi: true, value: g.misses });
   const addMore = document.createElement('button'); addMore.className = 'chip'; addMore.textContent = '항목 더 보기'; addMore.onclick = () => { chipGroup('#rMiss', allMiss, { multi: true, value: mc.get(), onChange: v => g.misses = v }); }; $('#rMiss').after(addMore);
-  const drawLetters = () => $('#rLetters').innerHTML = (g.letters || []).map(l => `<div class="paper" style="padding:12px 14px;margin-bottom:10px;font-family:var(--fp);font-size:21px;line-height:1.35;white-space:pre-line">${esc(l.t)}<div class="hint" style="font-family:var(--fb)">${esc(l.d)}</div></div>`).join('') || '<p class="hint">아직 편지가 없어요.</p>';
+  const drawLetters = () => {};
   const drawCmp = () => $('#rCmp').innerHTML = (g.compares || []).map(c => `<div class="paper" style="padding:12px;margin-bottom:12px"><div class="cmp"><div><p class="hint" style="margin:0 0 4px">이전 그림</p>${g.image ? `<img src="${g.image}" alt="">` : ''}</div><div><p class="hint" style="margin:0 0 4px">이후의 그림 · ${esc(c.d)}</p>${c.img ? `<img src="${c.img}" alt="">` : ''}</div></div>${[['이전 그림의 아쉬웠던 부분', c.a], ['새로운 그림에서 개선한 부분', c.b], ['아직 남아 있는 문제', c.c], ['새롭게 배운 점', c.e]].filter(x => x[1]).map(([k, v]) => `<p style="margin:8px 0 0"><b>${k}</b><br>${esc(v)}</p>`).join('')}</div>`).join('') || '<p class="hint">이후에 그린 그림을 나란히 놓고, 달라진 부분을 직접 적어 보세요. 자동으로 채점하지 않아요.</p>';
   drawLetters(); drawCmp();
   $('#archBody').onclick = async e => {
@@ -2304,7 +2332,7 @@ async function importBackup(f) {
 /* ---------- 편집 메뉴 ---------- */
 function editMenu() {
   const g = Ed.g;
-  openSheet(`<h3>묘꾸 메뉴</h3><div class="acts" style="flex-direction:column"><button class="btn pri" data-m="save">저장하기</button><button class="btn lav" data-m="img">완성 이미지 저장</button><button class="btn" data-m="letter">그림에게 편지 쓰기</button><button class="btn" data-m="rec">작품 기록 보기</button><button class="btn" data-m="name">묘지 이름 변경</button><button class="btn" data-m="zoom">${Ed.full ? '가까이 보기' : '정원 전체 보기'}</button><button class="btn" data-m="drawer">아이템 서랍 ${$('#drawer').classList.contains('mini') ? '펼치기' : '접기'}</button><button class="btn" data-m="settings">설정 · 소리</button><button class="btn" data-m="graves">나의 묘지로</button><button class="btn" data-m="home">처음으로</button></div>`, sh => sh.querySelectorAll('[data-m]').forEach(b => b.onclick = async () => {
+  openSheet(`<h3>묘꾸 메뉴</h3><div class="acts" style="flex-direction:column"><button class="btn pri" data-m="save">저장하기</button><button class="btn lav" data-m="img">완성 이미지 저장</button><button class="btn" data-m="rec">작품 기록 보기</button><button class="btn" data-m="name">묘지 이름 변경</button><button class="btn" data-m="zoom">${Ed.full ? '가까이 보기' : '정원 전체 보기'}</button><button class="btn" data-m="drawer">아이템 서랍 ${$('#drawer').classList.contains('mini') ? '펼치기' : '접기'}</button><button class="btn" data-m="settings">설정 · 소리</button><button class="btn" data-m="graves">나의 묘지로</button><button class="btn" data-m="home">처음으로</button></div>`, sh => sh.querySelectorAll('[data-m]').forEach(b => b.onclick = async () => {
     const k = b.dataset.m; closeSheet();
     if (k === 'save') { if (await saveGrave(g, true)) { toast('저장했어요.'); Snd.fx('bell'); } }
     else if (k === 'img') exportSheet(g); else if (k === 'letter') { addLetterItem(); lettersSheet(g); } else if (k === 'rec') { await saveGrave(g, true); openRecord(g); } else if (k === 'name') renameSheet(g);
@@ -2343,7 +2371,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { Snd
   document.addEventListener('pointerdown', () => { Snd.init(); Snd.apply(); }, { once: true });
 })();
 
-window.closeSheet=closeSheet; window.__G={pxFlower,endMessages,pxBack,Ed,App,DEF,toScreen,select,settingsSheet,importBackup,closeSheet};
+window.closeSheet=closeSheet; window.__G={LIST,pxFlower,endMessages,pxBack,Ed,App,DEF,toScreen,select,settingsSheet,importBackup,closeSheet};
 }
 </script>
 </body>
