@@ -13,6 +13,7 @@
 <meta property="og:image" content="https://guillotin-art.github.io/art-graveyard/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="favicon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gaegu:wght@400;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Gowun+Batang:wght@400;700&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
@@ -132,7 +133,7 @@ svg .a-squish{transform-box:fill-box;transform-origin:50% 100%;animation:squish 
     <div id="opening" class="opening"></div>
     <nav id="mainMenu" class="menu hidden">
       <button class="btn pri" data-act="new">그림 등록하기</button>
-      <button class="btn" data-act="graves">나의 묘지</button>
+      <button class="btn" data-act="graves">나의 공원</button>
       <button class="btn pink" data-act="archive">작품 기록장</button>
       <button class="btn gold" data-act="gift">포츈쿠키</button>
     </nav>
@@ -299,7 +300,7 @@ svg .a-squish{transform-box:fill-box;transform-origin:50% 100%;animation:squish 
 .hsBtn.show{display:grid}.hsBtn.l{left:4px}.hsBtn.r{right:4px}
 </style>
 <section id="scr-graves" class="scr form list">
-  <header class="fHead"><button class="icoBtn" data-act="home" aria-label="처음으로"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 5l-7 7 7 7"/></svg></button><h2>나의 묘지</h2></header>
+  <header class="fHead"><button class="icoBtn" data-act="home" aria-label="처음으로"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 5l-7 7 7 7"/></svg></button><h2>나의 공원</h2></header>
   <div class="fBody"><div class="mapWrap" id="graveMap"></div></div>
 </section>
 <section id="scr-archive" class="scr form list">
@@ -359,6 +360,42 @@ svg .a-squish{transform-box:fill-box;transform-origin:50% 100%;animation:squish 
 .bubble,.hint,.tapHint{font-family:var(--fc);font-weight:700}
 .bubble{font-size:1.1em;line-height:1.45}
 .hint{font-size:1.08em}
+
+/* ===== 픽셀 게임 UI (방구석 시상식 스타일 · 그림 묘지 색감) ===== */
+:root{--fb:'Galmuri11','Apple SD Gothic Neo',sans-serif;--fh:'Galmuri14','Galmuri11',sans-serif;--fe:'Galmuri11',sans-serif;--fc:'Galmuri11',sans-serif;--px:#2a2350;--pxl:#e7dcff;--pxv:#8e7dff}
+body{-webkit-font-smoothing:none;font-smooth:never}
+*,*::before,*::after{border-radius:0!important}
+.paper::before{display:none}
+.btn{border:3px solid var(--px);box-shadow:inset 0 -4px 0 rgba(42,35,80,.16),inset 0 3px 0 rgba(255,255,255,.55),0 4px 0 var(--px);font-family:var(--fh);letter-spacing:.02em;transition:transform .05s}
+.btn:active{transform:translateY(3px);box-shadow:inset 0 -2px 0 rgba(42,35,80,.16),0 1px 0 var(--px)}
+.btn.pri{background:var(--bur);color:#fff7e9;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25),inset 0 3px 0 rgba(255,255,255,.25),0 4px 0 var(--px)}
+.btn.sm{box-shadow:inset 0 -3px 0 rgba(42,35,80,.16),0 3px 0 var(--px)}
+.paper,.optCard,.tile,.bubble,#sheet .pCard{border:3px solid var(--px);box-shadow:inset 0 0 0 2px var(--pxl),4px 4px 0 rgba(42,35,80,.35)}
+.bubble{animation:pop .32s steps(4)}
+.chip{border:2px solid var(--px);font-family:var(--fb)}
+.chip.on{background:var(--lav);box-shadow:0 3px 0 var(--px)}
+input[type=text],input[type=date],textarea,select{border:3px solid var(--px);box-shadow:inset 3px 3px 0 rgba(42,35,80,.12)}
+.icoBtn{border:3px solid var(--px)!important;box-shadow:0 3px 0 var(--px)!important}
+#sheet{border:3px solid var(--px)!important;box-shadow:0 0 0 3px var(--pxv),0 -8px 0 rgba(42,35,80,.2)!important;animation:pop .3s steps(4)}
+#toast{border:3px solid var(--pxv);font-family:var(--fb)}
+.keeperRow .bubble::after{border-radius:0}
+h1,h2,h3{letter-spacing:.02em}
+.hsBtn{border:2px solid var(--px)}
+/* 나만의 공원 */
+.parkTalk{display:flex;align-items:flex-end;gap:8px;max-width:420px;margin:0 auto 12px}
+.parkTalk img{width:64px;flex:none}
+.parkTalk .bubble{font-size:14px}
+.park{position:relative;margin:0 auto;border:3px solid var(--px);box-shadow:0 0 0 3px var(--pxv),6px 6px 0 rgba(42,35,80,.3)}
+.parkCv canvas{display:block;image-rendering:pixelated}
+.pkTomb{position:absolute;background:transparent;border:0;cursor:pointer;padding:0}
+.pkTomb:active{background:rgba(255,227,169,.25)}
+.pkName{position:absolute;transform:translateX(-50%);font-size:11px;line-height:1.2;color:#fff7e9;white-space:nowrap;max-width:110px;overflow:hidden;text-overflow:ellipsis;pointer-events:none;text-shadow:1px 0 #2a2350,-1px 0 #2a2350,0 1px #2a2350,0 -1px #2a2350,1px 1px #2a2350}
+.pkNext{position:absolute;transform:translateX(-50%);font:11px var(--fb);color:#2a2350;background:#fff7e9;border:2px solid #2a2350;padding:3px 6px;cursor:pointer;white-space:nowrap;box-shadow:0 2px 0 #2a2350}
+.pCard{padding:4px 2px}
+.pcNo{margin:0;font-size:12px;color:var(--mute)}
+.pCard h3{font-size:20px;margin:2px 0 10px}
+.pcImg{display:block;max-width:100%;max-height:38vh;margin:0 auto 12px;border:3px solid var(--px)}
+.pcSec{margin:10px 0}.pcSec b{display:block;font-family:var(--fh);font-size:14px;color:var(--bur);margin-bottom:4px}.pcSec p{margin:0;white-space:pre-line}
 </style>
 <div class="sheetBg" id="sheetBg"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 <canvas id="fx"></canvas>
@@ -1101,9 +1138,9 @@ const EPI_FUN = ['나의 소중했던 4시간.', '아까 스케치는 좋았는�
 const EPI_GROW = ['실패로부터 피어나다.', '다음 그림을 위한 기록.', '이 그림에서 배운 것을 잊지 않기.', '오늘보다 나은 내일의 그림을 위해.', '모든 과정에는 의미가 있다.', '노력은 배신하지 않는다.', '아직 완성되지 않은 나의 성장.', '이 그림도 나의 노력이다.', '다음 그림에서는 조금 더 나아지기를.', '지금의 그림을 잊지 않겠습니다.'];
 const KEEPER = ['어서 오십시오. 그림 묘지입니다.', '그림을 잠시 쉬게 해주러 오셨나요?', '여기서는 더 이상 수정하지 않으셔도 됩니다.', '그림에게 어울리는 자리를 만들어 주세요.', '묘꾸에도 조형 감각이 필요하군요.', '여기서는 밀도를 자유롭게 올리셔도 됩니다.', '꽃의 강약 조절이 상당히 좋군요.', '마음에 들지 않는 그림도 버릴 경험은 아니랍니다.', '그림은 잠시 쉬어도 여러분의 성장은 계속됩니다.'];
 const CLERK = ['어서 오세요. 묘꾸 상점입니다.', '오늘은 어떤 분위기로 꾸미실 건가요?', '리본을 더 달아보시는 건 어떨까요?', '꽃의 색상 조합이 상당히 좋군요.', '그림은 쉬고 있지만 꾸미기는 계속됩니다.', '묘꾸에도 완성도가 중요하답니다.', '이번에는 어떤 추구미인가요?'];
-const FONTS = [['Jua', '동글동글'], ['Gaegu', '말랑 손글씨'], ['Nanum Pen Script', '펜 손글씨'], ['Gowun Batang', '바탕'], ['Cormorant Garamond', 'English']];
+const FONTS = [['Galmuri11', '도트'], ['Jua', '동글동글'], ['Gaegu', '말랑 손글씨'], ['Nanum Pen Script', '펜 손글씨'], ['Gowun Batang', '바탕'], ['Cormorant Garamond', 'English']];
 const SWATCH = ['#2b2233', '#fffaf2', '#7a2740', '#b9a7d6', '#e7aebb', '#c9a45c', '#a8bb98', '#8fb3d9', '#cfcbd8', '#3e3549', '#f4d06f', '#e88a9a'];
-const ENDING = ['마음에 들지 않는 그림이라고 해서\n그 그림에 쏟은 시간과 노력까지\n의미가 없는 것은 아닙니다.', '지금의 그림들이 쌓여\n앞으로 더 좋은 그림을 만들어낼 것입니다.', '다만, 그림을 많이 그리는 것만으로\n모든 문제가 저절로 해결되는 것은 아닙니다.', '왜 원하는 그림이 나오지 않았는지,\n무엇이 부족했는지,\n어떤 부분이 아쉬웠는지 돌아보세요.', '그리고 이번 그림에서 배운 것을\n다음 그림에 적용해 보세요.', '노력은 배신하지 않습니다.', '그 노력이 성장으로 이어질 수 있도록\n스스로의 그림을 돌아보고,\n분석하고, 고민하는 과정을 잊지 마세요.', '그러니 지금의 그림을 잊지 마세요.', '마음에 들지 않았던 이 그림도,\n수없이 수정했던 시간도,\n뜻대로 되지 않아 속상했던 순간도,', '앞으로 더 좋은 그림을 그리기 위한\n소중한 경험이 될 수 있습니다.', '오늘의 그림보다 내일의 그림이,\n내일의 그림보다 그다음 그림이\n조금씩 나아갈 수 있기를 바랍니다.', '오늘도 그림 그리느라 고생 많았습니다.'];
+const ENDING = ['마음에 들지 않는 그림이라고 해서\n그 그림에 쏟은 시간과 노력까지\n의미 없는 것은 아닙니다.', '다만, 그림을 많이 그리는 것만으로\n모든 문제가 해결되는 것은 아닙니다.', '무엇이 부족했는지, 왜 아쉬웠는지 돌아보고\n이번 그림에서 배운 것을\n다음 그림에 적용해 보세요.', '노력은 배신하지 않습니다.\n다만, 그 노력이 성장으로 이어질 수 있도록\n분석하고 고민하는 과정을 잊지 마세요.', '마음에 들지 않았던 그림도,\n뜻대로 되지 않아 속상했던 순간도\n더 좋은 그림을 위한 소중한 경험입니다.', '오늘보다 내일, 내일보다 그다음 날의\n그림이 조금씩 나아갈 수 있기를 바랍니다.', '오늘도 그림 그리느라 고생 많았습니다.'];
 
 /* ---------- 저장소 (IndexedDB, 실패 시 메모리) ---------- */
 const DB = {
@@ -1178,9 +1215,9 @@ const FX = {
       const p = this.list[i]; p.t += dt; if (p.t >= p.max) { this.list.splice(i, 1); continue; }
       if (p.upd) { p.upd(p, dt); } else { p.vy += (p.g || 0) * dt; p.x += p.vx * dt; p.y += p.vy * dt; }
       const a = 1 - p.t / p.max; x.globalAlpha = Math.max(0, Math.min(1, p.a ?? a));
-      if (p.draw) p.draw(x, p); else if (p.k === 'star') { x.fillStyle = p.c; x.save(); x.translate(p.x, p.y); x.rotate(p.t * 3); const r = p.s; x.beginPath(); for (let k = 0; k < 8; k++) { const rr = k % 2 ? r * .3 : r, an = k * Math.PI / 4; x.lineTo(Math.cos(an) * rr, Math.sin(an) * rr); } x.fill(); x.restore(); }
-      else if (p.k === 'petal') { x.fillStyle = p.c; x.save(); x.translate(p.x, p.y); x.rotate(p.t * 2 + p.vx); x.beginPath(); x.ellipse(0, 0, p.s, p.s * .55, 0, 0, 7); x.fill(); x.restore(); }
-      else { x.fillStyle = p.c; x.beginPath(); x.arc(p.x, p.y, p.s * .5, 0, 7); x.fill(); }
+      if (p.draw) p.draw(x, p); else if (p.k === 'star') { x.fillStyle = p.c; const u = Math.max(2, Math.round(p.s / 2.5)), X = Math.round(p.x / u) * u, Y = Math.round(p.y / u) * u; x.fillRect(X - u, Y, u * 3, u); x.fillRect(X, Y - u, u, u * 3); }
+      else if (p.k === 'petal') { x.fillStyle = p.c; const u = Math.max(3, Math.round(p.s * .7)); x.fillRect(Math.round(p.x / 2) * 2, Math.round(p.y / 2) * 2, u * 2, u); }
+      else { x.fillStyle = p.c; const u = Math.max(2, Math.round(p.s * .8)); x.fillRect(Math.round(p.x / 2) * 2 - u / 2, Math.round(p.y / 2) * 2 - u / 2, u, u); }
     }
     x.globalAlpha = 1;
     if (this.list.length) requestAnimationFrame(t2 => this.loop(t2)); else { this.run = false; x.clearRect(0, 0, innerWidth, innerHeight); }
@@ -1243,14 +1280,14 @@ function wrapLines(text, fs, w) {
 }
 function textLayout(it) {
   const d = DEF[it.type]; if (!d || !d.tb || it.p.text == null || it.p.text === '') return null;
-  const [x, y, w, h] = d.tb, fs = (it.p.size || d.fs || 11), font = it.p.font || d.font || 'Jua';
+  const [x, y, w, h] = d.tb, fs = (it.p.size || d.fs || 11), font = it.p.font || d.font || 'Galmuri11';
   const fsz = font === 'Nanum Pen Script' ? fs * 1.25 : fs;
   let lines = wrapLines(it.p.text, fsz, w); const lh = fsz * 1.22; const maxL = Math.max(1, Math.floor(h / lh)); if (lines.length > maxL) { lines = lines.slice(0, maxL); lines[maxL - 1] = lines[maxL - 1].replace(/.?$/, '…'); }
   const al = it.p.align || 'center', ax = al === 'left' ? x : al === 'right' ? x + w : x + w / 2;
   const y0 = y + h / 2 - (lines.length * lh) / 2 + lh * .78;
   return { lines, fs: fsz, lh, x: ax, y0, al, color: it.p.color || d.tc || INK, font, deco: it.p.deco, w, cx: x + w / 2, yEnd: y0 + (lines.length - 1) * lh };
 }
-const FAM = f => f === 'Gowun Dodum' ? "'Jua',sans-serif" : f === 'Nanum Pen Script' ? "'Nanum Pen Script',cursive" : f === 'Cormorant Garamond' ? "'Cormorant Garamond',serif" : "'Jua',sans-serif";
+const FAM = f => f === 'Galmuri11' ? "'Galmuri11',sans-serif" : f === 'Gowun Dodum' ? "'Jua',sans-serif" : f === 'Nanum Pen Script' ? "'Nanum Pen Script',cursive" : f === 'Cormorant Garamond' ? "'Cormorant Garamond',serif" : "'Jua',sans-serif";
 function textSVG(it) {
   const t = textLayout(it); if (!t) return '';
   const anchor = t.al === 'left' ? 'start' : t.al === 'right' ? 'end' : 'middle';
@@ -1290,7 +1327,7 @@ function sceneSVG(g, o = {}) {
 
 /* ---------- 이미지로 굽기 ---------- */
 const FORMATS = { sq: [1080, 1080, [175, 570, 650, 650]], feed: [1080, 1350, [170, 470, 660, 825]], story: [1080, 1920, [200, 330, 600, 1067]] };
-async function ensureFonts() { try { await Promise.race([Promise.all(["20px 'Jua'", "700 20px 'Gaegu'", "20px 'Nanum Pen Script'", "700 20px 'Gowun Batang'", "italic 20px 'Cormorant Garamond'"].map(f => document.fonts.load(f))), sleep(1800)]); } catch (e) { } }
+async function ensureFonts() { try { await Promise.race([Promise.all(["20px 'Galmuri11'", "20px 'Galmuri14'", "20px 'Jua'", "700 20px 'Gaegu'", "20px 'Nanum Pen Script'", "700 20px 'Gowun Batang'", "italic 20px 'Cormorant Garamond'"].map(f => document.fonts.load(f))), sleep(1800)]); } catch (e) { } }
 async function renderScene(g, fmt = 'feed', o = {}) {
   const [W, H, vb] = FORMATS[fmt] || FORMATS.feed;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="${vb.join(' ')}" width="${W}" height="${H}">${sceneSVG(g, { noText: true, still: true, hidePic: o.hidePic })}</svg>`;
@@ -1517,7 +1554,7 @@ $('#itemGrid').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.ke
 function textPanel() {
   const it = curItem(); if (!it) return; const d = DEF[it.type], prev = snapState(); const p = it.p;
   openSheet(`<h3>글자 꾸미기</h3><textarea id="tpT" maxlength="80" placeholder="새길 문구">${esc(p.text || '')}</textarea>
-  <label class="f">글씨체</label><div class="chips" id="tpF">${FONTS.map(([f, n]) => `<button class="chip${(p.font || d.font || 'Jua') === f ? ' on' : ''}" data-f="${f}" style="font-family:${FAM(f)}">${n}</button>`).join('')}</div>
+  <label class="f">글씨체</label><div class="chips" id="tpF">${FONTS.map(([f, n]) => `<button class="chip${(p.font || d.font || 'Galmuri11') === f ? ' on' : ''}" data-f="${f}" style="font-family:${FAM(f)}">${n}</button>`).join('')}</div>
   <label class="f" for="tpS">글씨 크기</label><input id="tpS" type="range" min="6" max="26" step="1" value="${p.size || d.fs || 11}" style="width:100%">
   <label class="f">글씨 색</label><div class="chips" id="tpC">${SWATCH.map(c => `<button class="sw${(p.color || d.tc || INK) === c ? ' on' : ''}" data-c="${c}" style="background:${c}" aria-label="${c}"></button>`).join('')}</div>
   <label class="f">정렬</label><div class="chips" id="tpA">${[['left', '왼쪽'], ['center', '가운데'], ['right', '오른쪽']].map(([a, n]) => `<button class="chip${(p.align || 'center') === a ? ' on' : ''}" data-a="${a}">${n}</button>`).join('')}</div>
@@ -1792,22 +1829,22 @@ async function renderCard(g) {
   x.strokeStyle = '#c9a45c'; x.lineWidth = 6; x.strokeRect(36, 36, W - 72, H - 72); x.lineWidth = 2; x.strokeStyle = INK; x.strokeRect(50, 50, W - 100, H - 100);
   const st = (cx, cy, r) => { x.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? r * .45 : r; x.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } x.closePath(); x.fillStyle = '#e8cb7f'; x.fill(); x.strokeStyle = INK; x.lineWidth = 2; x.stroke(); };
   [[50, 50], [W - 50, 50], [50, H - 50], [W - 50, H - 50]].forEach(([a, b]) => st(a, b, 16));
-  x.fillStyle = INK; x.textAlign = 'center'; x.font = "62px 'Jua',sans-serif"; x.fillText('그림 보존 기록', W / 2, 150); x.font = "26px 'Jua',sans-serif"; x.fillStyle = '#7a2740'; x.fillText('A R T W O R K   A R C H I V E', W / 2, 196);
-  x.textAlign = 'right'; x.font = "26px 'Jua',sans-serif"; x.fillStyle = '#6f6680'; x.fillText('No. ' + String(g.no || 1).padStart(4, '0'), W - 90, 110);
+  x.fillStyle = INK; x.textAlign = 'center'; x.font = "62px 'Galmuri11',sans-serif"; x.fillText('그림 보존 기록', W / 2, 150); x.font = "26px 'Galmuri11',sans-serif"; x.fillStyle = '#7a2740'; x.fillText('A R T W O R K   A R C H I V E', W / 2, 196);
+  x.textAlign = 'right'; x.font = "26px 'Galmuri11',sans-serif"; x.fillStyle = '#6f6680'; x.fillText('No. ' + String(g.no || 1).padStart(4, '0'), W - 90, 110);
   let top = 250;
   const boxW = 430, boxH = 520; x.save(); x.translate(90, top);
   if (g.image) { const im = await loadImg(g.image); const s = Math.min(boxW / im.width, boxH / im.height), w = im.width * s, h = im.height * s; const ox = (boxW - w) / 2, oy = (boxH - h) / 2; x.fillStyle = '#fffaf2'; x.fillRect(ox - 14, oy - 14, w + 28, h + 28); x.strokeStyle = INK; x.lineWidth = 3; x.strokeRect(ox - 14, oy - 14, w + 28, h + 28); x.drawImage(im, ox, oy, w, h); }
   else { x.fillStyle = '#fbf6ec'; x.fillRect(0, 0, boxW, boxH); x.strokeStyle = INK; x.lineWidth = 3; x.strokeRect(0, 0, boxW, boxH); }
   x.restore();
   x.textAlign = 'left'; let fy = top + 20; const fx = 570, fw = W - 90 - fx;
-  for (const [k, v] of [['그림 이름', g.name], ['제작 날짜', g.date], ['제작 시간', g.hours], ['그림 종류', g.kind]]) { if (!v) continue; x.fillStyle = '#7a2740'; x.font = "22px 'Jua',sans-serif"; x.fillText(k, fx, fy); x.fillStyle = INK; x.font = "30px 'Jua',sans-serif"; const ls = wrapCanvas(x, v, fw, 2); ls.forEach((l, i) => x.fillText(l, fx, fy + 38 + i * 36)); fy += 38 + 36 * ls.length + 14; }
+  for (const [k, v] of [['그림 이름', g.name], ['제작 날짜', g.date], ['제작 시간', g.hours], ['그림 종류', g.kind]]) { if (!v) continue; x.fillStyle = '#7a2740'; x.font = "22px 'Galmuri11',sans-serif"; x.fillText(k, fx, fy); x.fillStyle = INK; x.font = "30px 'Galmuri11',sans-serif"; const ls = wrapCanvas(x, v, fw, 2); ls.forEach((l, i) => x.fillText(l, fx, fy + 38 + i * 36)); fy += 38 + 36 * ls.length + 14; }
   try { const avail = top + boxH - fy; if (avail >= 150) { const gh = Math.min(330, avail), gw = Math.round(gh * .8); const gc = await renderScene(g, 'feed', { w: gw, h: gh }); const gy = top + boxH - gh; x.drawImage(gc, fx, gy); x.strokeStyle = INK; x.lineWidth = 3; x.strokeRect(fx, gy, gw, gh); } } catch (e) { console.warn(e); }
   let y = top + boxH + 70;
-  const sec = (title, body) => { if (!body) return; x.fillStyle = '#7a2740'; x.font = "26px 'Jua',sans-serif"; x.fillText(title, 90, y); y += 40; x.fillStyle = INK; x.font = "28px 'Jua',sans-serif"; wrapCanvas(x, body, W - 200, 3).forEach(l => { x.fillText(l, 90, y); y += 38; }); y += 18; };
+  const sec = (title, body) => { if (!body) return; x.fillStyle = '#7a2740'; x.font = "26px 'Galmuri11',sans-serif"; x.fillText(title, 90, y); y += 40; x.fillStyle = INK; x.font = "28px 'Galmuri11',sans-serif"; wrapCanvas(x, body, W - 200, 3).forEach(l => { x.fillText(l, 90, y); y += 38; }); y += 18; };
   const miss = [...g.misses, ...(g.missOwn ? [g.missOwn] : [])].map(s => s.replace(/\.$/, '')).join(', ');
   sec('아쉬웠던 점', [miss, g.why].filter(Boolean).join(' / ')); sec('이번 그림에서 배운 점', g.learned); sec('다음 그림의 목표', g.goal);
-  x.save(); x.translate(W - 190, H - 250); x.rotate(-.18); x.globalAlpha = .88; x.strokeStyle = '#7a2740'; x.lineWidth = 6; x.beginPath(); x.arc(0, 0, 86, 0, 7); x.stroke(); x.lineWidth = 2.5; x.beginPath(); x.arc(0, 0, 72, 0, 7); x.stroke(); x.fillStyle = '#7a2740'; x.textAlign = 'center'; x.font = "30px 'Jua',sans-serif"; x.fillText('그림 묘지', 0, -6); x.font = "22px 'Jua',sans-serif"; x.fillText('공식 기록', 0, 26); x.font = "16px 'Jua',sans-serif"; x.fillText(kstDate(), 0, 52); x.restore();
-  x.textAlign = 'center'; x.fillStyle = INK; x.font = "32px 'Jua',sans-serif"; x.fillText('지금의 그림을 잊지 않기 위해.', W / 2, H - 116); x.font = "21px 'Jua',sans-serif"; x.fillStyle = '#7a2740'; x.fillText('B L O O M   F R O M   F A I L U R E', W / 2, H - 78);
+  x.save(); x.translate(W - 190, H - 250); x.rotate(-.18); x.globalAlpha = .88; x.strokeStyle = '#7a2740'; x.lineWidth = 6; x.beginPath(); x.arc(0, 0, 86, 0, 7); x.stroke(); x.lineWidth = 2.5; x.beginPath(); x.arc(0, 0, 72, 0, 7); x.stroke(); x.fillStyle = '#7a2740'; x.textAlign = 'center'; x.font = "30px 'Galmuri11',sans-serif"; x.fillText('그림 묘지', 0, -6); x.font = "22px 'Galmuri11',sans-serif"; x.fillText('공식 기록', 0, 26); x.font = "16px 'Galmuri11',sans-serif"; x.fillText(kstDate(), 0, 52); x.restore();
+  x.textAlign = 'center'; x.fillStyle = INK; x.font = "32px 'Galmuri11',sans-serif"; x.fillText('지금의 그림을 잊지 않기 위해.', W / 2, H - 116); x.font = "21px 'Galmuri11',sans-serif"; x.fillStyle = '#7a2740'; x.fillText('B L O O M   F R O M   F A I L U R E', W / 2, H - 78);
   return c;
 }
 function cardSheet(g) {
@@ -1819,13 +1856,78 @@ function cardSheet(g) {
 
 /* ---------- 나의 묘지 ---------- */
 function sortedGraves() { return [...App.graves].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)); }
-function openGraves() {
-  const l = sortedGraves(); const m = $('#graveMap');
-  m.innerHTML = l.length ? '<div class="pathLine"></div>' + l.map(g => `<button class="paper gCard" data-g="${g.id}">${g.snapshot ? `<img src="${g.snapshot}" alt="">` : '<span class="ph"></span>'}<span><b>${esc(g.name || '이름 없는 그림')}</b><span class="hint">${esc(g.date || '')}${g.kind ? ' · ' + esc(g.kind) : ''}</span><br><span class="hint">${esc((TH[g.theme] || {}).name || '')}${g.done ? ' · 꽃이 피었어요' : ''}</span></span></button>`).join('')
-    : `<div class="keeperRow"><svg viewBox="-62 -38 124 100">${keeperSVG()}</svg><div class="bubble">아직 쉬고 있는 그림이 없어요.<br>그림 한 장만 등록해도 마음껏 꾸밀 수 있어요.</div></div><div style="text-align:center;margin-top:20px"><button class="btn pri" data-act="new">그림 등록하기</button></div>`;
-  show('graves');
+/* ---------- 나만의 공원: 묻은 그림만큼 묘비가 생기는 산책길 ---------- */
+const PK = { W: 120, step: 38, top: 56 };
+function parkDraw(list) {
+  const n = list.length, H = PK.top + n * PK.step + 30, cv = document.createElement('canvas'); cv.width = PK.W; cv.height = H;
+  const x = cv.getContext('2d'), O = '#2a2350';
+  const p = (a, b, c) => { x.fillStyle = c; x.fillRect(Math.round(a), Math.round(b), 1, 1); };
+  const r = (a, b, w, h, c) => { x.fillStyle = c; x.fillRect(Math.round(a), Math.round(b), Math.round(w), Math.round(h)); };
+  const el = (cx, cy, rx, ry, c) => { for (let yy = Math.floor(cy - ry); yy <= cy + ry; yy++) for (let xx = Math.floor(cx - rx); xx <= cx + rx; xx++) { const dx = (xx + .5 - cx) / rx, dy = (yy + .5 - cy) / ry; if (dx * dx + dy * dy <= 1) p(xx, yy, c); } };
+  const ol = (f, c) => { [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(([a, b]) => { x.save(); x.translate(a, b); f(O); x.restore(); }); f(c); };
+  const B = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]], dith = (xx, yy, t) => t * 16 > B[yy & 3][xx & 3];
+  let seed = 7; const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  // 하늘 · 달 · 울타리
+  const SK = ['#17143c', '#221d55', '#2e2670', '#3b3084'];
+  for (let y = 0; y < 34; y++) { const t = y / 34 * 3, i = Math.floor(t); for (let xx = 0; xx < PK.W; xx++) p(xx, y, dith(xx, y, t - i) ? SK[Math.min(i + 1, 3)] : SK[i]); }
+  for (let k = 0; k < 14; k++) p(R() * PK.W, R() * 26, k % 3 ? '#fff7e9' : '#ffe3a9');
+  el(102, 10, 6, 6, '#ffe3a9'); el(99, 8, 5.5, 5.5, SK[0]);
+  for (let y = 34; y < H; y++) for (let xx = 0; xx < PK.W; xx++) p(xx, y, dith(xx, y, ((xx * 7 + y * 3) % 11) / 22 + .25) ? '#476f50' : '#52805b');
+  r(0, 26, PK.W, 2, '#231b48'); r(0, 31, PK.W, 2, '#231b48'); for (let xx = 1; xx < PK.W; xx += 7) { r(xx, 22, 2, 14, '#231b48'); p(xx, 21, '#231b48'); }
+  ol(c => { el(8, 38, 12, 8, c); el(112, 38, 12, 8, c); }, '#6f9a6c'); p(6, 35, '#ffc4d6'); p(113, 36, '#fff7e9');
+  // 풀포기 · 작은 꽃
+  for (let k = 0; k < H / 4; k++) { const a = R() * PK.W, b = 40 + R() * (H - 44); p(a, b, '#86b07e'); p(a - 1, b - 1, '#86b07e'); p(a + 1, b - 1, '#86b07e'); }
+  for (let k = 0; k < H / 22; k++) { const a = 4 + R() * (PK.W - 8), b = 44 + R() * (H - 50), c = ['#fff7e9', '#ffc4d6', '#c7b3ff'][k % 3]; p(a, b - 1, c); p(a - 1, b, c); p(a + 1, b, c); p(a, b + 1, c); p(a, b, '#f1c25a'); }
+  // 산책길
+  const pt = i => [60 + Math.sin(i * 1.2) * 26, PK.top + i * PK.step];
+  for (let i = -.4; i < n + .2; i += .07) { const [a, b] = pt(i), [a2, b2] = pt(i + .07); if ((Math.round(i / .07)) % 2) continue; ol(c => el((a + a2) / 2, (b + b2) / 2, 3.2, 2.2, c), '#c8bbe0'); p((a + a2) / 2 - 1, (b + b2) / 2 - 1, '#e7dcff'); }
+  // 묘비
+  const pos = [];
+  list.forEach((g, i) => {
+    const [a, b] = pt(i), dir = Math.cos(i * 1.2) >= 0 ? 1 : -1, tx = Math.round(a + dir * 22), ty = Math.round(b - 4);
+    const kind = /flower/.test(g.tomb) ? 'flower' : /rose/.test(g.tomb) ? 'rose' : /moss/.test(g.tomb) ? 'moss' : 'round';
+    x.globalAlpha = .35; el(tx, ty + 11, 10, 2.5, '#1d3020'); x.globalAlpha = 1;
+    ol(c => { r(tx - 7, ty - 6, 14, 15, c); if (kind === 'flower') { el(tx - 4, ty - 6, 3.2, 3, c); el(tx, ty - 8, 3.6, 3.6, c); el(tx + 4, ty - 6, 3.2, 3, c); } else el(tx, ty - 6, 7, 5, c); r(tx - 9, ty + 8, 18, 3, c); }, '#cdbcec');
+    r(tx - 7, ty - 4, 1, 12, '#e6dbfa'); r(tx + 6, ty - 4, 1, 12, '#ab97d6'); r(tx - 4, ty - 3, 8, 8, '#b9a7e0'); r(tx - 4, ty - 3, 8, 1, '#9c86cc'); r(tx - 8, ty + 8, 16, 1, '#e6dbfa');
+    if (kind === 'flower') { p(tx, ty - 12, '#b49af0'); p(tx - 1, ty - 11, '#b49af0'); p(tx + 1, ty - 11, '#b49af0'); }
+    if (kind === 'rose') { el(tx + 6, ty - 8, 2, 2, '#ffc4d6'); p(tx + 6, ty - 8, '#f1c25a'); p(tx + 7, ty - 5, '#8eb07a'); p(tx + 5, ty - 11, '#8eb07a'); }
+    if (kind === 'moss') { p(tx + 5, ty - 9, '#8eb07a'); p(tx + 6, ty - 8, '#8eb07a'); el(tx - 7, ty + 7, 2, 1.4, '#c8a2ea'); p(tx - 7, ty + 9, '#fff7e9'); }
+    if (g.done) { const fx = tx + dir * 11, fy = ty + 6; r(fx, fy - 1, 1, 4, '#5f8a52'); [[0, -3], [-2, -2], [2, -2], [-1, -4], [1, -4]].forEach(([u, v]) => p(fx + u, fy + v, g.color || '#ffc4d6')); p(fx, fy - 3, '#f1c25a'); }
+    pos.push([tx, ty]);
+  });
+  // 다음 자리
+  const [ea, eb] = pt(n), edir = Math.cos(n * 1.2) >= 0 ? 1 : -1, ex = Math.round(ea + edir * 22), ey = Math.round(eb - 2);
+  for (let k = -8; k <= 8; k += 2) { p(ex + k, ey - 7, '#c8bbe0'); p(ex + k, ey + 9, '#c8bbe0'); } for (let k = -6; k <= 8; k += 2) { p(ex - 9, ey + k, '#c8bbe0'); p(ex + 9, ey + k, '#c8bbe0'); }
+  r(ex, ey - 1, 1, 6, '#5f8a52'); p(ex - 1, ey + 2, '#8eb07a'); [[0, -3], [-2, -2], [2, -2], [-1, -4], [1, -4]].forEach(([u, v]) => p(ex + u, ey + v, '#fff7e9')); p(ex, ey - 3, '#f1c25a');
+  return { cv, pos, next: [ex, ey], H };
 }
-$('#graveMap').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b) return; graveMenu(App.graves.find(g => g.id === b.dataset.g)); });
+function openGraves() {
+  const l = [...App.graves].sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0)), m = $('#graveMap');
+  show('graves');
+  const W = Math.min(m.clientWidth || innerWidth, 560), s = Math.max(2, Math.floor(W / PK.W)), d = parkDraw(l);
+  const talk = l.length ? `이 공원에는 그림 ${l.length}점이 쉬고 있어요. 묘비를 누르면 기록장을 볼 수 있어요.` : '아직 쉬고 있는 그림이 없어요. 길 끝의 빈자리에서 기다릴게요.';
+  m.innerHTML = `<div class="parkTalk"><img src="${(DEF.px_cat || {}).img || ''}" alt=""><div class="bubble">${talk}</div></div>
+    <div class="park" style="width:${PK.W * s}px;height:${d.H * s}px"><div class="parkCv"></div>
+    ${l.map((g, i) => { const [tx, ty] = d.pos[i]; return `<button class="pkTomb" data-g="${g.id}" style="left:${(tx - 11) * s}px;top:${(ty - 14) * s}px;width:${22 * s}px;height:${27 * s}px" aria-label="${esc(g.name || '이름 없는 그림')} 기록 보기"></button><span class="pkName" style="left:${tx * s}px;top:${(ty + 12) * s}px">${esc(g.name || '이름 없는 그림')}</span>`; }).join('')}
+    <button class="pkNext" data-act="new" style="left:${d.next[0] * s}px;top:${(d.next[1] + 12) * s}px">다음 그림은 여기에</button></div>`;
+  d.cv.style.width = PK.W * s + 'px'; d.cv.style.height = d.H * s + 'px'; m.querySelector('.parkCv').appendChild(d.cv);
+}
+$('#graveMap').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b) return; parkCard(App.graves.find(g => g.id === b.dataset.g)); });
+function parkCard(g) {
+  if (!g) return; Snd.fx('paper');
+  const miss = [...(g.misses || []), ...(g.missOwn ? [g.missOwn] : [])];
+  const sec = (t, v) => v ? `<div class="pcSec"><b>${t}</b><p>${esc(v)}</p></div>` : '';
+  openSheet(`<div class="pCard"><p class="pcNo">No. ${String(g.no || 1).padStart(4, '0')} · ${esc(g.date || '')}</p><h3>${esc(g.name || '이름 없는 그림')}</h3>
+    ${g.image ? `<img class="pcImg" src="${g.image}" alt="원본 그림">` : ''}
+    ${miss.length ? `<div class="pcSec"><b>아쉬웠던 점</b><div class="chips">${miss.map(m => `<span class="chip on" style="cursor:default">${esc(m)}</span>`).join('')}</div></div>` : ''}
+    ${sec('이번 그림에서 배운 점', g.learned)}${sec('다음 그림의 목표', g.goal)}${sec('그림에 남긴 말', g.message)}
+    ${(g.letters || []).length ? `<div class="pcSec"><b>그림에게 남긴 편지 ${g.letters.length}통</b><p>${esc(g.letters[g.letters.length - 1].t)}</p></div>` : ''}
+    <div class="acts"><button class="btn pri" data-m="edit">묘지 꾸미기</button><button class="btn lav" data-m="rec">기록장 열기</button></div>
+    <div class="acts"><button class="btn sm" data-m="img">이미지 저장</button><button class="btn sm" data-m="card">기록 카드</button><button class="btn sm" data-m="more">더 보기</button></div></div>`, sh => sh.querySelectorAll('[data-m]').forEach(b => b.onclick = () => {
+    const k = b.dataset.m; closeSheet();
+    if (k === 'edit') edOpen(g); else if (k === 'rec') openRecord(g); else if (k === 'img') exportSheet(g); else if (k === 'card') cardSheet(g); else graveMenu(g);
+  }));
+}
 function graveMenu(g) {
   if (!g) return; Snd.fx('click');
   openSheet(`<h3>${esc(g.name || '이름 없는 그림')}</h3><div class="acts" style="flex-direction:column"><button class="btn pri" data-m="view">감상하기</button><button class="btn lav" data-m="edit">묘꾸 수정하기</button><button class="btn" data-m="rec">작품 기록 열람</button><button class="btn" data-m="img">완성 이미지 저장</button><button class="btn" data-m="card">작품 성장 기록 카드</button><button class="btn" data-m="name">묘지 이름 변경</button><button class="btn" data-m="del" style="color:#7a2740">삭제</button></div>`, sh => sh.querySelectorAll('[data-m]').forEach(b => b.onclick = async () => {
